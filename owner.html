@@ -44,7 +44,11 @@ video{width:100%;border-radius:12px;margin-top:10px}
 .sw{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .sw button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .sw button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
-body.hasbg h1,body.hasbg #panel>.row{background:var(--card);border-radius:12px;padding:6px 10px}
+body.hasbg h1,body.login h1,body.hasbg #panel>.row{background:var(--card);border-radius:12px;padding:6px 10px}
+body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg,none) center/cover no-repeat;opacity:var(--bgo,1)}
+body.login{background:url(login-bg.jpg) center/cover fixed no-repeat}
+body.login .box{background:rgba(255,255,255,.88)}
+@media (prefers-color-scheme:dark){body.login .box{background:rgba(34,28,23,.88)}}
 textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink);min-height:80px}
 a.btn{display:block;text-align:center;text-decoration:none}
 .row a{color:var(--gold);text-decoration:none;font-weight:600;margin-inline-start:8px}
@@ -64,7 +68,7 @@ summary{cursor:pointer;color:var(--mute)}
 [hidden]{display:none!important}
 </style>
 </head>
-<body>
+<body class="login">
 <main>
 <h1 id="ttl">🌸 لوحة صاحب المحل</h1>
 <div id="boot" class="box hint">جاري التحميل...</div>
@@ -140,6 +144,8 @@ summary{cursor:pointer;color:var(--mute)}
     <div class="box"><h3>خلفية الشاشة</h3>
       <p class="hint" style="margin-top:0">تظهر في لوحتك وفي صفحة الكارت متاع حرفائك.</p>
       <div id="bgp" class="sw"></div>
+      <label>شفافية الخلفية (<span id="bgov">100</span>%)</label>
+      <input type="range" id="bgo" min="10" max="100" step="5" value="100">
       <input type="file" id="bgf" accept="image/*" hidden>
       <button class="btn alt" id="bgb">🖼️ اختار صورة من التليفون</button>
       <button class="btn alt" id="bgx">رجّع الخلفية العادية</button>
@@ -227,7 +233,7 @@ const aerr=e=>say("e2",errs[e.code]||"صار مشكل. عاود مرة أخرى"
 $("lb").onclick=()=>signInWithEmailAndPassword(auth,$("re").value.trim(),$("rw").value).catch(aerr);
 $("lo").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
-  if(!u){uid=null;sid=null;shop=null;applyBg(null);$("setup").hidden=true;$("auth").hidden=false;$("panel").hidden=true;return}
+  if(!u){uid=null;sid=null;shop=null;applyBg(null);document.body.classList.add("login");$("setup").hidden=true;$("auth").hidden=false;$("panel").hidden=true;return}
   uid=u.uid;
   try{
     let s=await getDoc(doc(db,"shops",uid));
@@ -247,7 +253,7 @@ onAuthStateChanged(auth,async u=>{
   }catch(e){say("e2","ما نجمناش نحلو حساب المحل",1);return}
   if(!shop.owner){$("auth").hidden=true;$("panel").hidden=true;$("setup").hidden=false;return}
   $("setup").hidden=true;
-  $("auth").hidden=true;$("panel").hidden=false;$("who").textContent="لوحة صاحب المحل";applyBg(shop.bg);
+  $("auth").hidden=true;$("panel").hidden=false;$("who").textContent="لوحة صاحب المحل";applyBg(shop.bg);document.body.classList.remove("login");
   $("ttl").textContent="🌸 "+shop.name;sub(1);settings();sizes();pfOpts();customers();
   if(SUPPORT){$("spb").hidden=false;$("spa").href="https://wa.me/"+SUPPORT+"?text="+encodeURIComponent("مرحبا، عندي مشكل في كارت الفيديلتي. المحل: "+shop.name)}
 });
@@ -605,6 +611,7 @@ const PM=[
 let CS=[];
 const LANG=()=>$("pl").value;
 const msg=(P,x)=>(LANG()==="fr"?P.fr:P.m)(x);
+const SV=P=>((shop.msgs||{})[P.k]||{})[LANG()]||null;
 $("pl").onchange=()=>pmBuild();
 $("ovf").onchange=()=>CS.forEach(pmList);
 let CARDS=[];
@@ -615,23 +622,38 @@ async function pmBuild(){
   $("vfc").textContent=CARDS.filter(c=>c.vf).length+" من "+CARDS.length+" نمر مؤكدة. للتأكيد: صفحة المبيعات ← اختار الحريف ← «النمرة صحيحة».";
   h.textContent="";CS=[];
   PM.forEach(P=>{
-    const b=el("div","box"),di=el("input"),ta=el("textarea"),ls=el("div"),er=el("div","emo");
+    const b=el("div","box"),di=el("input"),ta=el("textarea"),ls=el("div"),er=el("div","emo"),sv=SV(P);
     const C={P,ta,ls,qi:0,k:[],q:el("div"),
-      bs:el("a","btn alt","💬 SMS للكل في ضغطة وحدة (Android)"),bw:el("button","btn ok","📲 واتساب للكل (حريف بحريف)")};CS.push(C);
+      bw:el("button","btn ok","📲 واتساب للكل (حريف بحريف)")};CS.push(C);
     b.appendChild(el("h3",null,P.t));
-    b.appendChild(el("label",null,"نسبة التخفيض %"));di.type="number";di.value=P.d;b.appendChild(di);
+    b.appendChild(el("label",null,"نسبة التخفيض %"));di.type="number";di.value=sv?sv.d:P.d;b.appendChild(di);
     if(P.k==="lap"){
       const dy=el("input");dy.id="dy";dy.type="number";dy.value=30;
       b.appendChild(el("label",null,"ما جاوش من (يوم). للتجربة اكتب 0"));b.appendChild(dy);dy.oninput=()=>pmList(C);
     }
     b.appendChild(el("label",null,"نص الرسالة (تنجم تبدلو، {name} تتبدل باسم الحريف)"));
-    ta.value=msg(P,P.d);b.appendChild(er);b.appendChild(ta);
+    ta.value=sv?sv.t:msg(P,P.d);b.appendChild(er);b.appendChild(ta);
+    let od=di.value||0;
+    const sb=el("button","btn","💾 احفظ هذا النص"),rb=el("button","btn alt","↺ رجّع النص الأصلي"),sm=el("div","msg");
+    sb.onclick=async()=>{
+      shop.msgs=shop.msgs||{};shop.msgs[P.k]=shop.msgs[P.k]||{};
+      shop.msgs[P.k][LANG()]={t:ta.value,d:Number(di.value)||0};
+      try{await setDoc(sref(),shop);sm.className="msg";sm.textContent="✓ تحفظ النص"}
+      catch(e){sm.className="msg err";sm.textContent="ما تحفظش. تثبت من الإنترنت."}
+    };
+    rb.onclick=async()=>{
+      if(shop.msgs&&shop.msgs[P.k])delete shop.msgs[P.k][LANG()];
+      di.value=P.d;od=P.d;ta.value=msg(P,P.d);pmList(C);
+      try{await setDoc(sref(),shop);sm.className="msg";sm.textContent="↺ رجع النص الأصلي"}
+      catch(e){sm.className="msg err";sm.textContent="ما تحفظش. تثبت من الإنترنت."}
+    };
+    b.appendChild(sb);b.appendChild(rb);b.appendChild(sm);
     ["🌸","🎁","🎂","✨","💐","🔥","❤️","🎉"].forEach(x=>{const eb=el("button",null,x);eb.type="button";eb.onclick=()=>{ta.value+=x;pmList(C)};er.appendChild(eb)});
-    b.appendChild(el("h3",null,"ابعث للحرفاء الكل"));b.appendChild(C.bw);b.appendChild(C.bs);b.appendChild(C.q);
+    b.appendChild(el("h3",null,"ابعث للحرفاء الكل"));b.appendChild(C.bw);b.appendChild(C.q);
     b.appendChild(el("div","hint","الإرسال التلقائي بضغطة وحدة للكل يتطلب خدمة مدفوعة (واتساب بيزنس API)، ندخلوه بعدين."));
     b.appendChild(el("h3",null,"أو لحريف واحد"));b.appendChild(ls);h.appendChild(b);
     C.bw.onclick=()=>{if(C.k.length)qShow(C)};
-    di.oninput=()=>{ta.value=msg(P,di.value||0);pmList(C)};ta.oninput=()=>pmList(C);
+    di.oninput=()=>{const nv=di.value||0;ta.value=ta.value.split(od+"%").join(nv+"%");od=nv;pmList(C)};ta.oninput=()=>pmList(C);
     pmList(C);
   });
 }
@@ -647,31 +669,31 @@ function qShow(C){
 function pmList(C){
   const ta=C.ta,h=C.ls;h.textContent="";
   C.k=CARDS.filter(c=>C.P.f(c)&&(!$("ovf").checked||c.vf));C.qi=0;C.q.textContent="";
-  C.bs.href=C.k.length?"sms:"+C.k.map(c=>"+216"+c.phone).join(",")+"?body="+encodeURIComponent(ta.value.split("{name}").join(LANG()==="fr"?"cher client":"حريفنا العزيز")):"#";
   if(!C.k.length){h.appendChild(el("div","hint","ما فماش حرفاء مناسبين توا"));return}
   C.k.forEach(c=>{
     const t=ta.value.split("{name}").join(c.name),r=el("div","row");
     r.appendChild(el("span",null,c.name+" · "+c.phone));
-    const w=el("span"),a=el("a",null,"واتساب"),b=el("a",null,"SMS");
+    const a=el("a",null,"واتساب");
     a.href=wa(c.phone,t);a.target="_blank";a.rel="noopener";
-    b.href="sms:+216"+c.phone+"?body="+encodeURIComponent(t);
-    w.appendChild(a);w.appendChild(b);r.appendChild(w);h.appendChild(r);
+    r.appendChild(a);h.appendChild(r);
   });
 }
 
 /* background */
 const BG={p1:"linear-gradient(160deg,#c9a45c,#7a5a1e)",p2:"linear-gradient(160deg,#e8b4c8,#9d5c7a)",p3:"linear-gradient(160deg,#2c3e66,#0f1a33)",p4:"linear-gradient(160deg,#6aa58a,#24493a)",p5:"linear-gradient(160deg,#8d6bb8,#3b2457)",p6:"#e9e6e1"};
 function applyBg(b){
-  const s=document.body.style;
-  if(!b){s.background="";document.body.classList.remove("hasbg");return}
+  const r=document.documentElement.style;
+  if(!b){document.body.classList.remove("hasbg");r.setProperty("--bgimg","none");return}
   document.body.classList.add("hasbg");
-  if(b.t==="img")s.background='url("'+b.v+'") center/cover fixed';
-  else{s.background=BG[b.v]||"";s.backgroundAttachment="fixed"}
+  r.setProperty("--bgimg",b.t==="img"?'url("'+b.v+'")':(BG[b.v]||"none"));
+  r.setProperty("--bgo",String(b.o==null?1:b.o));
 }
+const curO=()=>shop&&shop.bg&&shop.bg.o!=null?shop.bg.o:1;
 function bgRows(){
   const h=$("bgp");h.textContent="";
   const cur=shop.bg&&shop.bg.t==="p"?shop.bg.v:"";
-  Object.keys(BG).forEach(k=>{const b=el("button",cur===k?"on":"");b.style.background=BG[k];b.onclick=()=>setBg({t:"p",v:k});h.appendChild(b)});
+  $("bgo").value=Math.round(curO()*100);$("bgov").textContent=$("bgo").value;
+  Object.keys(BG).forEach(k=>{const b=el("button",cur===k?"on":"");b.style.background=BG[k];b.onclick=()=>setBg({t:"p",v:k,o:curO()});h.appendChild(b)});
 }
 async function setBg(b){
   shop.bg=b;applyBg(b);bgRows();
@@ -679,6 +701,8 @@ async function setBg(b){
 }
 $("bgb").onclick=()=>$("bgf").click();
 $("bgx").onclick=()=>setBg(null);
+$("bgo").oninput=()=>{$("bgov").textContent=$("bgo").value;if(shop.bg){shop.bg.o=$("bgo").value/100;applyBg(shop.bg)}};
+$("bgo").onchange=()=>{if(shop.bg)setBg(shop.bg)};
 $("bgf").onchange=async()=>{
   const f=$("bgf").files[0];if(!f)return;
   try{
@@ -693,7 +717,7 @@ $("bgf").onchange=async()=>{
       max=Math.round(max*0.75);q=Math.max(0.35,q-0.1);
     }
     if(url.length>=350000){say("e10","الصورة كبيرة برشا. اختار صورة أخرى.",1)}
-    else await setBg({t:"img",v:url});
+    else await setBg({t:"img",v:url,o:curO()});
   }catch(e){say("e10","ما نجمناش نقراو الصورة.",1)}
   $("bgf").value="";
 };

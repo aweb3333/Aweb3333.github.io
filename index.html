@@ -39,7 +39,16 @@ input{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;fon
 .msg{margin-top:10px;font-size:14px;color:var(--ok);text-align:center}
 .err{color:#c0392b}
 .hint{font-size:13px;color:var(--mute);text-align:center;margin-top:8px}
-body.hasbg h1,body.hasbg #mine>.hint{background:var(--card);border-radius:12px;padding:6px 10px}
+body.hasbg h1,body.hasbg #vcard>.hint{background:var(--card);border-radius:12px;padding:6px 10px}
+body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg,none) center/cover no-repeat;opacity:var(--bgo,1)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;padding:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;cursor:pointer}
+.tabs button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.pf{padding:8px 0;border-bottom:1px solid var(--line)}
+.pf:last-child{border:0}
+.pp{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pp span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px}
+.pp span.sp{border-color:var(--gold);color:var(--gold);font-weight:700}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -68,6 +77,8 @@ body.hasbg h1,body.hasbg #mine>.hint{background:var(--card);border-radius:12px;p
 </div>
 
 <div id="mine" hidden>
+  <div class="tabs"><button id="tc" class="on" data-i="tab_card"></button><button id="tp" data-i="tab_perf"></button></div>
+  <div id="vcard">
   <div class="card">
     <div class="shop" id="ms"></div><div class="nm" id="mn"></div>
     <div class="qr" id="qr"></div><div class="code" id="mc"></div>
@@ -76,6 +87,8 @@ body.hasbg h1,body.hasbg #mine>.hint{background:var(--card);border-radius:12px;p
   </div>
   <p class="hint" data-i="hint_show"></p>
   <button class="btn alt" id="out" data-i="b_out"></button>
+  </div>
+  <div id="vperf" hidden></div>
 </div>
 </main>
 <script type="module">
@@ -102,7 +115,7 @@ e_form:"اكتب الاسم ونمرة تونسية من 8 أرقام (تبدأ 
 e_gen:"صار مشكل. عاود مرة أخرى.",e_card:"ما نجمناش نحلو الكارت. تثبت من الإنترنت.",e_code6:"الكود من 6 أحرف",e_wrong:"الكود غالط",
 shop:"المحل",mr:"كود الكارت هو كود الإحالة. عرّف بيه أصحابك.",gift:"هدية",free:"مجانا",ask:" — اطلبها من البايع",
 h_prod:"المنتجات والمكافآت",nore:"(بلا مكافأة)",win:"وتربح",cur:"د",h_cat:"العطور المتوفرة",men:"رجالي",women:"نسائي",special:"سعر خاص:",
-h_ref:"الإحالة",ref:(N,x,r,n)=>"جيب "+N+" أصدقاء جدد يشريو "+x+" ← تربح "+r+" ("+n+"/"+N+")",h_hist:"آخر مشترياتي",arrow:"←"},
+h_ref:"الإحالة",ref:(N,x,r,n)=>"جيب "+N+" أصدقاء جدد يشريو "+x+" ← تربح "+r+" ("+n+"/"+N+")",h_hist:"آخر مشترياتي",arrow:"←",tab_card:"💳 كارتي",tab_perf:"🧴 العطور",perf_empty:"ما فماش عطور مسجلة توا.",special_note:"سعر خاص"},
 fr:{ttl:"Carte de fidélité",nos_t:"Boutique introuvable.",nos_h:"Scannez le QR affiché en boutique pour ouvrir votre carte.",
 reg_h:"Créez votre carte",l_name:"Nom",p_name:"Ex : Sami",l_phone:"Numéro de téléphone (8 chiffres)",l_bd:"Date de naissance (facultatif, seuls le jour et le mois sont gardés)",
 l_ref:"Code de l'ami qui vous a parrainé (facultatif)",
@@ -113,7 +126,7 @@ e_form:"Saisissez le nom et un numéro tunisien à 8 chiffres (commençant par 2
 e_gen:"Une erreur s'est produite. Réessayez.",e_card:"Impossible d'ouvrir la carte. Vérifiez votre connexion.",e_code6:"Le code fait 6 caractères",e_wrong:"Code incorrect",
 shop:"La boutique",mr:"Le code de la carte est votre code de parrainage. Partagez-le avec vos amis.",gift:"cadeau",free:"offert",ask:" — demandez-le au vendeur",
 h_prod:"Produits et récompenses",nore:"(sans récompense)",win:"et gagnez",cur:"DT",h_cat:"Parfums disponibles",men:"Hommes",women:"Femmes",special:"prix spécial :",
-h_ref:"Parrainage",ref:(N,x,r,n)=>"Parrainez "+N+" nouveaux amis qui achètent "+x+" → gagnez "+r+" ("+n+"/"+N+")",h_hist:"Mes derniers achats",arrow:"→"}
+h_ref:"Parrainage",ref:(N,x,r,n)=>"Parrainez "+N+" nouveaux amis qui achètent "+x+" → gagnez "+r+" ("+n+"/"+N+")",h_hist:"Mes derniers achats",arrow:"→",tab_card:"💳 Ma carte",tab_perf:"🧴 Parfums",perf_empty:"Aucun parfum pour le moment.",special_note:"prix spécial"}
 };
 let LG="ar";
 try{const s=localStorage.getItem("fid_lang");LG=s||((navigator.language||"").toLowerCase().startsWith("fr")?"fr":"ar")}catch(e){}
@@ -122,11 +135,11 @@ const say=(id,k)=>{$(id).textContent=k?t(k):""};
 
 const BG={p1:"linear-gradient(160deg,#c9a45c,#7a5a1e)",p2:"linear-gradient(160deg,#e8b4c8,#9d5c7a)",p3:"linear-gradient(160deg,#2c3e66,#0f1a33)",p4:"linear-gradient(160deg,#6aa58a,#24493a)",p5:"linear-gradient(160deg,#8d6bb8,#3b2457)",p6:"#e9e6e1"};
 function applyBg(b){
-  const s=document.body.style;
-  if(!b){s.background="";document.body.classList.remove("hasbg");return}
+  const r=document.documentElement.style;
+  if(!b){document.body.classList.remove("hasbg");r.setProperty("--bgimg","none");return}
   document.body.classList.add("hasbg");
-  if(b.t==="img")s.background='url("'+b.v+'") center/cover fixed';
-  else{s.background=BG[b.v]||"";s.backgroundAttachment="fixed"}
+  r.setProperty("--bgimg",b.t==="img"?'url("'+b.v+'")':(BG[b.v]||"none"));
+  r.setProperty("--bgo",String(b.o==null?1:b.o));
 }
 let sid=new URLSearchParams(location.search).get("s"),shop=null,card=null,unsub=null;
 try{if(sid)localStorage.setItem("fid_s",sid);else sid=localStorage.getItem("fid_s")}catch(e){}
@@ -163,18 +176,6 @@ function draw(){
     w.appendChild(el("div",null,it.name+" · "+it.price+" "+cu+(it.n>0?" "+A+" "+v+"/"+it.n+" "+t("win")+" "+rt(it.r):" "+t("nore"))));
     if(it.n>0)bar(w,v,it.n);pg.appendChild(w);
   });
-  if(cat.length){
-    pg.appendChild(el("h4",null,t("h_cat")));
-    [["m",t("men")],["w",t("women")]].forEach(gr=>{
-      const l=cat.filter(c=>c.g===gr[0]);if(!l.length)return;
-      const w=el("div","it");w.appendChild(el("div",null,gr[1]+":"));
-      l.forEach(c=>{
-        const sp=shop.items.filter(it=>c.sp&&c.sp[it.id]>0).map(it=>it.name+" "+c.sp[it.id]+" "+cu).join(" · ");
-        w.appendChild(el("div",null,"• "+c.name+(sp?" ⭐ "+t("special")+" "+sp:"")));
-      });
-      pg.appendChild(w);
-    });
-  }
   if(shop.refs.length){
     pg.appendChild(el("h4",null,t("h_ref")));
     shop.refs.forEach(R=>{
@@ -187,6 +188,37 @@ function draw(){
     pg.appendChild(el("h4",null,t("h_hist")));
     card.hist.forEach(h=>pg.appendChild(el("div",null,dt(h.t)+" · "+h.nm+(h.r!=null?" 🎁":""))));
   }
+  drawPerf();
+}
+
+let TAB=1;
+function mtab(n){
+  TAB=n;$("vcard").hidden=n!==1;$("vperf").hidden=n!==2;
+  $("tc").className=n===1?"on":"";$("tp").className=n===2?"on":"";
+}
+$("tc").onclick=()=>mtab(1);$("tp").onclick=()=>mtab(2);
+function drawPerf(){
+  const h=$("vperf");h.textContent="";const cat=shop.cat||[];
+  $("tp").hidden=!cat.length;
+  if(!cat.length){h.appendChild(el("div","hint",t("perf_empty")));if(TAB===2)mtab(1);return}
+  let anySp=false;
+  [["m",t("men")],["w",t("women")]].forEach(g=>{
+    const l=cat.filter(c=>c.g===g[0]);if(!l.length)return;
+    const box=el("div","box");box.appendChild(el("h3",null,g[1]));
+    l.forEach(c=>{
+      const w=el("div","pf"),has=shop.items.some(it=>c.sp&&c.sp[it.id]>0);
+      if(has)anySp=true;
+      w.appendChild(el("b",null,c.name+(has?" ⭐":"")));
+      const pr=el("div","pp");
+      shop.items.forEach(it=>{
+        const sp=c.sp&&c.sp[it.id]>0;
+        pr.appendChild(el("span",sp?"sp":null,it.name+" · "+(sp?c.sp[it.id]:it.price)+" "+t("cur")));
+      });
+      w.appendChild(pr);box.appendChild(w);
+    });
+    h.appendChild(box);
+  });
+  if(anySp)h.appendChild(el("div","hint","⭐ = "+t("special_note")));
 }
 
 function watch(code){
