@@ -34,6 +34,7 @@ input{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;fon
 .msg{margin-top:10px;font-size:14px;color:var(--ok);text-align:center}
 .err{color:#c0392b}
 .hint{font-size:13px;color:var(--mute);text-align:center;margin-top:8px}
+body.hasbg h1,body.hasbg #mine>.hint{background:var(--card);border-radius:12px;padding:6px 10px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -83,6 +84,14 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const say=(id,t)=>{$(id).textContent=t};
 const dt=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")};
 
+const BG={p1:"linear-gradient(160deg,#c9a45c,#7a5a1e)",p2:"linear-gradient(160deg,#e8b4c8,#9d5c7a)",p3:"linear-gradient(160deg,#2c3e66,#0f1a33)",p4:"linear-gradient(160deg,#6aa58a,#24493a)",p5:"linear-gradient(160deg,#8d6bb8,#3b2457)",p6:"#e9e6e1"};
+function applyBg(b){
+  const s=document.body.style;
+  if(!b){s.background="";document.body.classList.remove("hasbg");return}
+  document.body.classList.add("hasbg");
+  if(b.t==="img")s.background='url("'+b.v+'") center/cover fixed';
+  else{s.background=BG[b.v]||"";s.backgroundAttachment="fixed"}
+}
 let sid=new URLSearchParams(location.search).get("s"),shop=null,card=null,unsub=null;
 try{if(sid)localStorage.setItem("fid_s",sid);else sid=localStorage.getItem("fid_s")}catch(e){}
 const CK=()=>"fid_c_"+sid;
@@ -134,8 +143,8 @@ async function start(){
   try{
     const s=await getDoc(doc(db,"shops",sid));
     if(!s.exists()){$("nos").hidden=false;return}
-    shop=s.data();$("ttl").textContent="🌸 "+shop.name;
-    onSnapshot(doc(db,"shops",sid),d=>{if(d.exists()){shop=d.data();draw()}});
+    shop=s.data();$("ttl").textContent="🌸 "+shop.name;applyBg(shop.bg);
+    onSnapshot(doc(db,"shops",sid),d=>{if(d.exists()){shop=d.data();applyBg(shop.bg);draw()}});
     let code=null;try{code=localStorage.getItem(CK())}catch(e){}
     if(code)watch(code);else $("reg").hidden=false;
   }catch(e){$("nos").hidden=false}

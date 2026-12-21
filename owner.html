@@ -41,6 +41,10 @@ input,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:1
 .qr svg{width:180px;height:180px}
 .hint{font-size:13px;color:var(--mute);text-align:center;margin-top:8px;word-break:break-all}
 video{width:100%;border-radius:12px;margin-top:10px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+body.hasbg h1,body.hasbg #panel>.row{background:var(--card);border-radius:12px;padding:6px 10px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -98,12 +102,28 @@ video{width:100%;border-radius:12px;margin-top:10px}
     </div>
     <div class="box"><h3>ملصق المحل</h3>
       <p class="hint" style="margin-top:0">علقو في الحانوت. الحريف يسكانيه ويحل صفحة التسجيل.</p><div id="po"></div></div>
+    <div class="box"><h3>خلفية الشاشة</h3>
+      <p class="hint" style="margin-top:0">تظهر في لوحتك وفي صفحة الكارت متاع حرفائك.</p>
+      <div id="bgp" class="sw"></div>
+      <input type="file" id="bgf" accept="image/*" hidden>
+      <button class="btn alt" id="bgb">🖼️ اختار صورة من التليفون</button>
+      <button class="btn alt" id="bgx">رجّع الخلفية العادية</button>
+      <div class="msg" id="e10"></div></div>
+    <div class="box"><h3>حسابي</h3>
+      <label>كلمة المرور الحالية (لازمة للتبديل)</label><input id="cpw" type="password" autocomplete="current-password">
+      <h3>كلمة مرور جديدة</h3>
+      <label>الكلمة الجديدة (6 أحرف على الأقل)</label><input id="npw" type="password" autocomplete="new-password">
+      <button class="btn" id="spw">بدّل كلمة المرور</button>
+      <h3>إيميل جديد</h3>
+      <label>الإيميل الجديد</label><input id="nem" type="email" autocomplete="off">
+      <button class="btn" id="sem">ابعثلي رابط التأكيد</button>
+      <div class="msg" id="e11"></div></div>
   </div>
 </div>
 </main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,EmailAuthProvider,reauthenticateWithCredential,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,getDocs,collection,query,where,orderBy,limit,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 document.getElementById("boot").hidden=true;
@@ -139,12 +159,12 @@ function stamp(c,id){
 }
 
 /* auth */
-const errs={"auth/email-already-in-use":"الإيميل هذا مستعمل من قبل","auth/weak-password":"كلمة المرور قصيرة (6 أحرف على الأقل)","auth/invalid-email":"الإيميل غالط","auth/invalid-credential":"الإيميل ولا كلمة المرور غالطين","auth/network-request-failed":"تثبت من الإنترنت"};
+const errs={"auth/email-already-in-use":"الإيميل هذا مستعمل من قبل","auth/weak-password":"كلمة المرور قصيرة (6 أحرف على الأقل)","auth/invalid-email":"الإيميل غالط","auth/invalid-credential":"الإيميل ولا كلمة المرور غالطين","auth/network-request-failed":"تثبت من الإنترنت","auth/too-many-requests":"برشا محاولات. استنى شوية وعاود","auth/requires-recent-login":"سكّر وادخل من جديد وعاود"};
 const aerr=e=>say("e2",errs[e.code]||"صار مشكل. عاود مرة أخرى",1);
 $("lb").onclick=()=>signInWithEmailAndPassword(auth,$("re").value.trim(),$("rw").value).catch(aerr);
 $("lo").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
-  if(!u){uid=null;shop=null;$("auth").hidden=false;$("panel").hidden=true;return}
+  if(!u){uid=null;shop=null;applyBg(null);$("auth").hidden=false;$("panel").hidden=true;return}
   uid=u.uid;
   try{
     const s=await getDoc(sref());
@@ -156,7 +176,7 @@ onAuthStateChanged(auth,async u=>{
       await setDoc(sref(),shop);
     }
   }catch(e){say("e2","ما نجمناش نحلو حساب المحل",1);return}
-  $("auth").hidden=true;$("panel").hidden=false;$("who").textContent=u.email;
+  $("auth").hidden=true;$("panel").hidden=false;$("who").textContent="لوحة صاحب المحل";applyBg(shop.bg);
   $("ttl").textContent="🌸 "+shop.name;sub(1);settings();sizes();customers();
 });
 
@@ -311,7 +331,7 @@ function settings(){
     x.onclick=async()=>{collect();shop.refs.splice(i,1);await saveShop();settings()};
     [n,a,b,x].forEach(e=>r.appendChild(e));f.appendChild(r);
   });
-  poster();
+  poster();bgRows();
 }
 $("ab").onclick=async()=>{
   const n=$("an").value.trim();if(!n)return;
@@ -332,6 +352,72 @@ function poster(){
   try{const c=qrcode(0,"M");c.addData(link);c.make();q.innerHTML=c.createSvgTag(4,0)}catch(e){q.textContent=link}
   w.appendChild(q);w.appendChild(el("div","hint",link));h.appendChild(w);
 }
+
+/* background */
+const BG={p1:"linear-gradient(160deg,#c9a45c,#7a5a1e)",p2:"linear-gradient(160deg,#e8b4c8,#9d5c7a)",p3:"linear-gradient(160deg,#2c3e66,#0f1a33)",p4:"linear-gradient(160deg,#6aa58a,#24493a)",p5:"linear-gradient(160deg,#8d6bb8,#3b2457)",p6:"#e9e6e1"};
+function applyBg(b){
+  const s=document.body.style;
+  if(!b){s.background="";document.body.classList.remove("hasbg");return}
+  document.body.classList.add("hasbg");
+  if(b.t==="img")s.background='url("'+b.v+'") center/cover fixed';
+  else{s.background=BG[b.v]||"";s.backgroundAttachment="fixed"}
+}
+function bgRows(){
+  const h=$("bgp");h.textContent="";
+  const cur=shop.bg&&shop.bg.t==="p"?shop.bg.v:"";
+  Object.keys(BG).forEach(k=>{const b=el("button",cur===k?"on":"");b.style.background=BG[k];b.onclick=()=>setBg({t:"p",v:k});h.appendChild(b)});
+}
+async function setBg(b){
+  shop.bg=b;applyBg(b);bgRows();
+  try{await setDoc(sref(),shop);say("e10","✓ تحفظت")}catch(e){say("e10","ما تحفظتش. تثبت من الإنترنت.",1)}
+}
+$("bgb").onclick=()=>$("bgf").click();
+$("bgx").onclick=()=>setBg(null);
+$("bgf").onchange=async()=>{
+  const f=$("bgf").files[0];if(!f)return;
+  try{
+    const bmp=await createImageBitmap(f);
+    let max=900,q=0.6,url="";
+    for(let i=0;i<4;i++){
+      const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");
+      c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+      c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+      url=c.toDataURL("image/jpeg",q);
+      if(url.length<350000)break;
+      max=Math.round(max*0.75);q=Math.max(0.35,q-0.1);
+    }
+    if(url.length>=350000){say("e10","الصورة كبيرة برشا. اختار صورة أخرى.",1)}
+    else await setBg({t:"img",v:url});
+  }catch(e){say("e10","ما نجمناش نقراو الصورة.",1)}
+  $("bgf").value="";
+};
+
+/* account */
+async function reauth(){
+  const u=auth.currentUser,cp=$("cpw").value;
+  if(!cp){say("e11","اكتب كلمة المرور الحالية",1);return null}
+  await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,cp));
+  return u;
+}
+$("spw").onclick=async()=>{
+  const np=$("npw").value;
+  if(np.length<6){say("e11","كلمة المرور الجديدة قصيرة (6 أحرف على الأقل)",1);return}
+  try{
+    const u=await reauth();if(!u)return;
+    await updatePassword(u,np);
+    $("cpw").value="";$("npw").value="";say("e11","✓ تبدّلت كلمة المرور");
+  }catch(e){say("e11",errs[e.code]||"ما تبدّلتش. تثبت من كلمة المرور الحالية.",1)}
+};
+$("sem").onclick=async()=>{
+  const ne=$("nem").value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(ne)){say("e11","الإيميل الجديد غالط",1);return}
+  try{
+    const u=await reauth();if(!u)return;
+    await verifyBeforeUpdateEmail(u,ne);
+    $("cpw").value="";
+    say("e11","✓ بعثنالك رابط تأكيد على "+ne+". كي تضغط عليه يتبدل الإيميل، وبعدها ادخل بالإيميل الجديد.");
+  }catch(e){say("e11",errs[e.code]||"ما تبعثش الرابط. تثبت من الإيميل وكلمة المرور.",1)}
+};
 
 /* camera */
 let stream=null,timer=null;
