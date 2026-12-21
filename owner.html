@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لوحة صاحب المحل</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--bg:#faf6ef;--card:#fff;--ink:#2a2118;--mute:#7a6b5a;--gold:#b8893a;--line:#e6dccb;--ok:#2f7d4f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#171310;--card:#221c17;--ink:#f3ebdf;--mute:#a8998a;--gold:#d8a752;--line:#3a3028;--ok:#5fbf86;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+main{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:6px 0 14px;text-align:center}
+h3{font-size:15px;margin:10px 0 6px}
+.tabs{display:flex;gap:4px;margin-bottom:14px}
+.tabs button{flex:1;padding:8px 1px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:13px;cursor:pointer}
+.tabs button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 4px}
+input,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink)}
+.btn{width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:var(--gold);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ok{background:var(--ok)}
+.msg{margin-top:10px;font-size:14px;color:var(--ok);text-align:center}
+.err{color:#c0392b}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border:0}
+.row button,.g5 button,.g4 button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:4px 9px;font:inherit;font-size:13px;cursor:pointer}
+.del{text-decoration:line-through;color:var(--mute)}
+.g5{display:grid;grid-template-columns:1.3fr .8fr .6fr 1.2fr auto;gap:4px;align-items:center;margin-bottom:6px}
+.g4{display:grid;grid-template-columns:.7fr 1fr 1fr auto;gap:4px;align-items:center;margin-bottom:6px}
+.g5 input,.g5 select,.g4 input,.g4 select{padding:6px;font-size:13px}
+.g5 span,.g4 span{font-size:11px;color:var(--mute)}
+.sz{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin-top:8px}
+.sz button{padding:10px 2px;border:1px solid var(--gold);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:13px;cursor:pointer}
+.poster{text-align:center;border:2px dashed var(--gold);border-radius:16px;padding:16px;margin-top:10px}
+.poster b{font-size:18px;display:block;margin-bottom:6px}
+.qr{background:#fff;border-radius:12px;padding:10px;display:inline-block;line-height:0}
+.qr svg{width:180px;height:180px}
+.hint{font-size:13px;color:var(--mute);text-align:center;margin-top:8px;word-break:break-all}
+video{width:100%;border-radius:12px;margin-top:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1 id="ttl">🌸 لوحة صاحب المحل</h1>
+<div id="boot" class="box hint">جاري التحميل...</div>
+<script>setTimeout(function(){var b=document.getElementById("boot");if(b&&!b.hidden){b.textContent="الصفحة ما تحملتش. افتحها من رابط الموقع (https://...github.io) موش من الملف المحمّل، وتثبت من الإنترنت.";b.className="box err hint"}},4000)</script>
+
+<div id="auth" class="box" hidden>
+  <h3>دخول صاحب المحل</h3>
+  <label>الإيميل</label><input id="re" type="email" autocomplete="username">
+  <label>كلمة المرور (6 أحرف على الأقل)</label><input id="rw" type="password" autocomplete="current-password">
+  <button class="btn" id="lb">دخول</button>
+  <div class="hint">الحساب يعطيهولك مزوّد الخدمة. ما فماش تسجيل مفتوح.</div>
+  <div class="msg err" id="e2"></div>
+</div>
+
+<div id="panel" hidden>
+  <div class="row"><span id="who"></span><button id="lo">خروج</button></div>
+  <div class="tabs"><button id="s1" class="on">مبيعات</button><button id="s2">السجل</button><button id="s3">إعدادات</button></div>
+
+  <div id="p1">
+    <div class="box">
+      <label>نمرة الحريف ولا كود الكارت</label>
+      <input id="sp" placeholder="ولا سكاني الـ QR" autocapitalize="characters">
+      <button class="btn alt" id="sc">📷 سكاني QR</button>
+      <video id="vd" hidden playsinline muted></video>
+      <div id="ci" class="hint"></div>
+      <div id="sb" class="sz"></div>
+      <div id="pq"></div>
+      <div class="msg" id="e3"></div>
+    </div>
+    <div class="box"><h3>الحرفاء</h3><div id="ls"></div></div>
+  </div>
+
+  <div id="p2" hidden><div class="box"><h3>آخر العمليات</h3><div id="lg"></div>
+    <p class="hint">كان غلطت، اضغط تراجع. العملية تبقى في السجل مشطوبة.</p></div></div>
+
+  <div id="p3" hidden>
+    <div class="box">
+      <label>اسم المحل</label><input id="sn" maxlength="40">
+      <h3>المنتجات والمكافآت</h3>
+      <div class="g5"><span>المنتج</span><span>السعر د.ت</span><span>عدد</span><span>المكافأة</span><span></span></div>
+      <div id="st"></div>
+      <div class="g5"><input id="an" placeholder="منتج جديد (مثال: بخور)"><input id="ap" type="number" placeholder="سعر"><span></span><span></span><button id="ab">زيد</button></div>
+      <p class="hint">«عدد» = كم مرة يشري الحريف هذا المنتج باش يربح المكافأة. 0 = بلا مكافأة.</p>
+      <h3>قواعد الإحالة</h3>
+      <div class="g4"><span>أصدقاء جدد</span><span>كل واحد يشري</span><span>الحريف يربح</span><span></span></div>
+      <div id="rfl"></div>
+      <button class="btn alt" id="rfa">+ قاعدة إحالة جديدة</button>
+      <p class="hint">الصديق يتحسب كي يسجل بكود الحريف ويشري المنتج المطلوب.</p>
+      <button class="btn" id="sv">حفظ</button>
+      <div class="msg" id="e5"></div>
+    </div>
+    <div class="box"><h3>ملصق المحل</h3>
+      <p class="hint" style="margin-top:0">علقو في الحانوت. الحريف يسكانيه ويحل صفحة التسجيل.</p><div id="po"></div></div>
+  </div>
+</div>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,getDocs,collection,query,where,orderBy,limit,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+document.getElementById("boot").hidden=true;
+const app=initializeApp({apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const say=(id,t,bad)=>{const e=$(id);e.textContent=t;e.className="msg"+(bad?" err":"")};
+const z2=n=>String(n).padStart(2,"0");
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+let uid=null,shop=null,cur=null;
+const sref=()=>doc(db,"shops",uid);
+const cref=c=>doc(db,"shops",uid,"cards",c);
+const lref=i=>doc(db,"shops",uid,"log",i);
+const item=id=>shop.items.find(x=>x.id===id);
+const rt=id=>"🎁 "+(item(id)?item(id).name:"هدية")+" مجانا";
+
+function defShop(name){
+  return {name,t:Date.now(),
+    items:[{id:"i30",name:"30 مل",price:35,n:0,r:"i30"},{id:"i50",name:"50 مل",price:55,n:5,r:"i30"},{id:"i100",name:"100 مل",price:100,n:3,r:"i50"}],
+    refs:[{id:"r1",count:10,item:"i30",r:"i30"},{id:"r2",count:5,item:"i100",r:"i30"}]};
+}
+function fix(){
+  shop.items.forEach(it=>{if(!item(it.r))it.r=it.id});
+  shop.refs.forEach(R=>{if(!item(R.item))R.item=shop.items[0].id;if(!item(R.r))R.r=shop.items[0].id});
+}
+function stamp(c,id){
+  const it=item(id);if(!it||!(it.n>0))return {s:false,r:null,n:0};
+  c.st[id]=(c.st[id]||0)+1;let r=null;
+  if(c.st[id]>=it.n){c.st[id]-=it.n;c.pend.push(it.r);r=it.r}
+  return {s:true,r,n:it.n};
+}
+
+/* auth */
+const errs={"auth/email-already-in-use":"الإيميل هذا مستعمل من قبل","auth/weak-password":"كلمة المرور قصيرة (6 أحرف على الأقل)","auth/invalid-email":"الإيميل غالط","auth/invalid-credential":"الإيميل ولا كلمة المرور غالطين","auth/network-request-failed":"تثبت من الإنترنت"};
+const aerr=e=>say("e2",errs[e.code]||"صار مشكل. عاود مرة أخرى",1);
+$("lb").onclick=()=>signInWithEmailAndPassword(auth,$("re").value.trim(),$("rw").value).catch(aerr);
+$("lo").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{
+  if(!u){uid=null;shop=null;$("auth").hidden=false;$("panel").hidden=true;return}
+  uid=u.uid;
+  try{
+    const s=await getDoc(sref());
+    if(!s.exists()){await signOut(auth);say("e2","هذا الحساب ما عندوش محل مفعّل. اتصل بمزوّد الخدمة.",1);return}
+    shop=s.data();
+    if(!Array.isArray(shop.items)||!Array.isArray(shop.refs)){
+      const d=defShop(shop.name||"محلي");
+      shop={...d,...shop,items:Array.isArray(shop.items)?shop.items:d.items,refs:Array.isArray(shop.refs)?shop.refs:d.refs};
+      await setDoc(sref(),shop);
+    }
+  }catch(e){say("e2","ما نجمناش نحلو حساب المحل",1);return}
+  $("auth").hidden=true;$("panel").hidden=false;$("who").textContent=u.email;
+  $("ttl").textContent="🌸 "+shop.name;sub(1);settings();sizes();customers();
+});
+
+/* tabs */
+function sub(n){for(let i=1;i<=3;i++){$("p"+i).hidden=i!==n;$("s"+i).className=i===n?"on":""}if(n===2)logs();if(n===1)customers()}
+[1,2,3].forEach(n=>$("s"+n).onclick=()=>sub(n));
+
+/* sales */
+async function findCard(){
+  const v=$("sp").value.trim().toUpperCase();if(!v)return null;
+  if(/^\d{8}$/.test(v)){
+    const r=await getDocs(query(collection(db,"shops",uid,"cards"),where("phone","==",v)));
+    return r.empty?null:r.docs[0].data();
+  }
+  if(v.length!==6)return null;
+  const r=await getDoc(cref(v));return r.exists()?r.data():null;
+}
+function sizes(){
+  const h=$("sb");h.textContent="";
+  shop.items.forEach(it=>{const b=el("button",null,it.name+" · "+it.price+" د");b.onclick=()=>sell(it.id);h.appendChild(b)});
+}
+async function info(){
+  const pq=$("pq");pq.textContent="";
+  try{cur=await findCard()}catch(e){cur=null}
+  if(!cur){$("ci").textContent="";return}
+  $("ci").textContent="الحريف: "+cur.name+" · "+(cur.buys||0)+" مشتريات";
+  cur.pend.forEach((r,j)=>{const b=el("button","btn ok","اعطي "+rt(r));b.onclick=()=>gift(j);pq.appendChild(b)});
+}
+$("sp").oninput=()=>{const v=$("sp").value.trim();if(v.length===8||v.length===6)info();else{cur=null;$("ci").textContent="";$("pq").textContent=""}};
+async function commit(batch,m){
+  try{await batch.commit();say("e3",m)}catch(e){say("e3","ما تسجلتش العملية. تثبت من الإنترنت وعاود.",1)}
+  await info();customers();
+}
+async function gift(j){
+  const c=await findCard();if(!c||j>=c.pend.length)return;
+  const r=c.pend[j];c.pend.splice(j,1);
+  const e={id:nid(),t:Date.now(),k:"gift",p:c.code,cn:c.name,r,u:0};
+  const b=writeBatch(db);b.set(cref(c.code),c);b.set(lref(e.id),e);
+  await commit(b,"✓ تسلّمت "+rt(r));
+}
+async function sell(id){
+  const c=await findCard();if(!c){say("e3","ما لقيناش الحريف",1);return}
+  const it=item(id),t=Date.now(),st=stamp(c,id);
+  const e={id:nid(),t,k:"sale",p:c.code,cn:c.name,i:id,nm:it.name,pr:it.price,n:st.n,s:st.s,r:st.r,u:0,pl:c.last||0,ra:[]};
+  c.buys=(c.buys||0)+1;c.last=t;
+  c.hist=[{id:e.id,t,nm:it.name,r:st.r},...(c.hist||[])].slice(0,5);
+  c.cnt=c.cnt||{};
+  let R=null;
+  if(c.ref&&c.ref!==c.code){try{const rs=await getDoc(cref(c.ref));if(rs.exists())R=rs.data()}catch(x){}}
+  if(R){
+    R.rp=R.rp||{};
+    shop.refs.forEach(rule=>{
+      if(rule.item!==id||c.cnt[rule.id])return;
+      const pre=(R.rp[rule.id]||[]).slice();let cu=[...pre,c.code],g=null;
+      c.cnt[rule.id]=1;
+      if(cu.length>=rule.count){g=rule.r;R.pend.push(g);cu=[]}
+      R.rp[rule.id]=cu;e.ra.push({rid:rule.id,rp:R.code,fp:c.code,g,pre});
+    });
+  }
+  const b=writeBatch(db);b.set(cref(c.code),c);
+  if(R&&e.ra.length)b.set(cref(R.code),R);
+  b.set(lref(e.id),e);
+  let m="✓ "+it.name+" لـ "+c.name+(st.s&&st.r==null?" ("+(c.st[id]||0)+"/"+it.n+")":"");
+  if(st.r!=null)m="🎁 "+c.name+" ربح "+rt(st.r);
+  e.ra.forEach(x=>{if(x.g!=null)m+=" · 🤝 "+R.name+" ربح "+rt(x.g)+" (إحالة)"});
+  await commit(b,m);
+}
+async function customers(){
+  const h=$("ls");h.textContent="";
+  try{
+    const r=await getDocs(collection(db,"shops",uid,"cards"));
+    if(r.empty){h.textContent="ما فماش حرفاء مازال";return}
+    r.docs.forEach(d=>{
+      const c=d.data(),row=el("div","row");
+      const a=el("span",null,c.name+" · "+c.phone);a.style.cursor="pointer";
+      a.onclick=()=>{$("sp").value=c.code;info()};
+      row.appendChild(a);row.appendChild(el("b",null,c.pend.length?"🎁"+c.pend.length:c.code));h.appendChild(row);
+    });
+  }catch(e){h.textContent="ما نجمناش نجيبو الحرفاء"}
+}
+
+/* log + undo */
+const note=t=>{const h=$("lg");h.insertBefore(el("div","msg err",t),h.firstChild)};
+async function undo(e){
+  if(e.u)return;
+  const cards={};
+  const get=async code=>{if(!(code in cards)){const s=await getDoc(cref(code));cards[code]=s.exists()?s.data():null}return cards[code]};
+  let ok=true;
+  const rm=async(code,g)=>{const cd=await get(code);if(!cd){ok=false;return}const i=cd.pend.indexOf(g);if(i<0)ok=false;else cd.pend.splice(i,1)};
+  const c=await get(e.p);if(!c)return;
+  if(e.k==="sale"){
+    if(e.s&&e.r!=null)await rm(e.p,e.r);
+    for(const x of e.ra||[])if(x.g!=null)await rm(x.rp,x.g);
+    if(!ok){note("ما ننجموش نتراجعو: الهدية تعطات");return}
+    if(e.s)c.st[e.i]=e.r!=null?(c.st[e.i]||0)+e.n-1:Math.max(0,(c.st[e.i]||0)-1);
+    c.buys=Math.max(0,(c.buys||1)-1);if(c.last===e.t)c.last=e.pl;
+    c.hist=(c.hist||[]).filter(h=>h.id!==e.id);
+    for(const x of e.ra||[]){const rc=await get(x.rp);if(rc){rc.rp=rc.rp||{};rc.rp[x.rid]=x.pre}if(c.cnt)delete c.cnt[x.rid]}
+  }else if(e.k==="gift")c.pend.push(e.r);
+  else return;
+  const b=writeBatch(db);
+  for(const k in cards)if(cards[k])b.set(cref(k),cards[k]);
+  b.update(lref(e.id),{u:1});
+  try{await b.commit()}catch(x){note("ما تمّش التراجع. عاود.");return}
+  logs();info();customers();
+}
+async function logs(){
+  const h=$("lg");h.textContent="";
+  try{
+    const r=await getDocs(query(collection(db,"shops",uid,"log"),orderBy("t","desc"),limit(30)));
+    if(r.empty){h.textContent="ما فماش عمليات مازال";return}
+    r.docs.forEach(d=>{
+      const e=d.data(),t=new Date(e.t);
+      const w=e.k==="sale"?e.nm+(e.r!=null?" 🎁":"")+((e.ra||[]).some(x=>x.g!=null)?" 🤝🎁":""):rt(e.r)+" تسليم";
+      const tx=z2(t.getHours())+":"+z2(t.getMinutes())+" "+z2(t.getDate())+"/"+z2(t.getMonth()+1)+" · "+(e.cn||e.p)+" · "+w;
+      const row=el("div","row");row.appendChild(el("span",e.u?"del":null,tx));
+      if(e.u)row.appendChild(el("span","hint","تراجع"));
+      else{const b=el("button",null,"تراجع");b.onclick=()=>undo(e);row.appendChild(b)}
+      h.appendChild(row);
+    });
+  }catch(e){h.textContent="ما نجمناش نجيبو السجل"}
+}
+
+/* settings */
+function collect(){
+  shop.name=$("sn").value.trim()||shop.name;
+  shop.items.forEach((it,i)=>{
+    it.name=$("nm"+i).value.trim()||it.name;it.price=Math.max(0,parseFloat($("pr"+i).value)||0);
+    it.n=Math.max(0,parseInt($("n"+i).value,10)||0);it.r=$("r"+i).value;
+  });
+  shop.refs.forEach((R,i)=>{R.count=Math.max(1,parseInt($("rc"+i).value,10)||1);R.item=$("ri"+i).value;R.r=$("rr"+i).value});
+}
+async function saveShop(){
+  try{await setDoc(sref(),shop);$("ttl").textContent="🌸 "+shop.name;return true}
+  catch(e){say("e5","ما تحفظش. تثبت من الإنترنت.",1);return false}
+}
+const opts=(sel,cur)=>shop.items.forEach(y=>{const o=el("option",null,y.name);o.value=y.id;if(y.id===cur)o.selected=true;sel.appendChild(o)});
+function settings(){
+  $("sn").value=shop.name;
+  const h=$("st");h.textContent="";
+  shop.items.forEach((it,i)=>{
+    const r=el("div","g5"),a=el("input"),p=el("input"),n=el("input"),sel=el("select"),x=el("button",null,"✕");
+    a.id="nm"+i;a.value=it.name;p.id="pr"+i;p.type="number";p.value=it.price;n.id="n"+i;n.type="number";n.value=it.n;sel.id="r"+i;
+    opts(sel,it.r);
+    x.onclick=async()=>{if(shop.items.length<2)return;collect();shop.items.splice(i,1);fix();await saveShop();settings();sizes()};
+    [a,p,n,sel,x].forEach(e=>r.appendChild(e));h.appendChild(r);
+  });
+  const f=$("rfl");f.textContent="";
+  shop.refs.forEach((R,i)=>{
+    const r=el("div","g4"),n=el("input"),a=el("select"),b=el("select"),x=el("button",null,"✕");
+    n.id="rc"+i;n.type="number";n.value=R.count;a.id="ri"+i;b.id="rr"+i;opts(a,R.item);opts(b,R.r);
+    x.onclick=async()=>{collect();shop.refs.splice(i,1);await saveShop();settings()};
+    [n,a,b,x].forEach(e=>r.appendChild(e));f.appendChild(r);
+  });
+  poster();
+}
+$("ab").onclick=async()=>{
+  const n=$("an").value.trim();if(!n)return;
+  collect();const id="i"+nid();
+  shop.items.push({id,name:n,price:Math.max(0,parseFloat($("ap").value)||0),n:0,r:id});
+  $("an").value="";$("ap").value="";await saveShop();settings();sizes();
+};
+$("rfa").onclick=async()=>{
+  collect();const it=shop.items;
+  shop.refs.push({id:nid(),count:5,item:it[it.length-1].id,r:it[0].id});await saveShop();settings();
+};
+$("sv").onclick=async()=>{collect();fix();if(await saveShop()){say("e5","✓ تحفظ");sizes();poster()}};
+function poster(){
+  const h=$("po");h.textContent="";
+  const link=new URL("./",location.href).href+"?s="+uid;
+  const w=el("div","poster"),q=el("div","qr");
+  w.appendChild(el("b",null,shop.name));w.appendChild(el("div",null,"سكاني وخذ كارت الفيديلتي متاعك"));
+  try{const c=qrcode(0,"M");c.addData(link);c.make();q.innerHTML=c.createSvgTag(4,0)}catch(e){q.textContent=link}
+  w.appendChild(q);w.appendChild(el("div","hint",link));h.appendChild(w);
+}
+
+/* camera */
+let stream=null,timer=null;
+$("sc").onclick=()=>{
+  if(!("BarcodeDetector" in window)||!navigator.mediaDevices){say("e3","السكانر يخدم في Chrome على Android برك. اكتب النمرة ولا الكود.",1);return}
+  const det=new BarcodeDetector({formats:["qr_code"]}),v=$("vd");
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(st=>{
+    stream=st;v.srcObject=st;v.hidden=false;v.play();
+    timer=setInterval(()=>{
+      det.detect(v).then(c=>{
+        if(c.length&&/^FID:[A-Z2-9]{6}$/.test(c[0].rawValue)){$("sp").value=c[0].rawValue.slice(4);stopCam();info()}
+      }).catch(()=>{});
+    },500);
+  }).catch(()=>say("e3","ما نجمناش نحلو الكاميرا. اكتب النمرة ولا الكود.",1));
+};
+function stopCam(){clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());$("vd").hidden=true}
+</script>
+</body>
+</html>
