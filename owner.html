@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
 <style>
 :root{--bg:#faf6ef;--card:#fff;--ink:#2a2118;--mute:#7a6b5a;--gold:#b8893a;--line:#e6dccb;--ok:#2f7d4f;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#171310;--card:#221c17;--ink:#f3ebdf;--mute:#a8998a;--gold:#d8a752;--line:#3a3028;--ok:#5fbf86;color-scheme:dark}}
@@ -35,6 +36,7 @@ input,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:1
 .g5 span,.g4 span{font-size:11px;color:var(--mute)}
 .sz{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin-top:8px}
 .sz button{padding:10px 2px;border:1px solid var(--gold);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:13px;cursor:pointer}
+.sz button:disabled{opacity:.5;cursor:wait}
 .poster{text-align:center;border:2px dashed var(--gold);border-radius:16px;padding:16px;margin-top:10px}
 .poster b{font-size:18px;display:block;margin-bottom:6px}
 .qr{background:#fff;border-radius:12px;padding:10px;display:inline-block;line-height:0}
@@ -111,7 +113,7 @@ summary{cursor:pointer;color:var(--mute)}
       <div id="pq"></div>
       <div class="msg" id="e3"></div>
     </div>
-    <div class="box"><h3>الحرفاء</h3><div id="ls"></div></div>
+    <div class="box"><h3>آخر 20 حريف سجلو</h3><div id="ls"></div></div>
   </div>
 
   <div id="p2" hidden><div class="box"><h3>آخر العمليات</h3><div id="lg"></div>
@@ -126,10 +128,10 @@ summary{cursor:pointer;color:var(--mute)}
       <div class="g5"><input id="an" placeholder="منتج جديد (مثال: بخور)"><input id="ap" type="number" placeholder="سعر"><span></span><span></span><button id="ab">زيد</button></div>
       <p class="hint">«عدد» = كم مرة يشري الحريف هذا المنتج باش يربح المكافأة. 0 = بلا مكافأة.</p>
       <h3>قواعد الإحالة</h3>
-      <div class="g4"><span>أصدقاء جدد</span><span>كل واحد يشري</span><span>الحريف يربح</span><span></span></div>
+      <div class="g4"><span>أصدقاء جدد</span><span>أول شراء متاعو</span><span>الحريف يربح</span><span></span></div>
       <div id="rfl"></div>
       <button class="btn alt" id="rfa">+ قاعدة إحالة جديدة</button>
-      <p class="hint">الصديق يتحسب كي يسجل بكود الحريف ويشري المنتج المطلوب.</p>
+      <p class="hint">الصديق يتحسب كي يسجل بكود الإحالة ويعمل أول شراء فقط (مشترياتو الأخرى ما تتحسبش). «أي حجم» = أي منتج يشريه في أول مرة.</p>
       <button class="btn" id="sv">حفظ</button>
       <div class="msg" id="e5"></div>
     </div>
@@ -155,7 +157,15 @@ summary{cursor:pointer;color:var(--mute)}
       <button class="btn" id="bkb">⬇️ حمّل النسخة الاحتياطية</button>
       <input type="file" id="rsf" accept="application/json,.json" hidden>
       <button class="btn alt" id="rsb">استرجاع من نسخة</button>
-      <div class="msg" id="e13"></div></div>
+      <div class="msg" id="e13"></div>
+      <h3>فهرس النمر</h3>
+      <p class="hint" style="margin-top:0">للحرفاء المسجلين قبل التحديث. اضغطها مرة وحدة باش النمرة الواحدة ما تتسجلش مرتين.</p>
+      <button class="btn alt" id="phb">تحديث فهرس النمر</button>
+      <div class="msg" id="e14"></div>
+      <h3>كود الإحالة الجديد</h3>
+      <p class="hint" style="margin-top:0">للحرفاء المسجلين قبل التحديث. تضغطها مرة وحدة: كل حريف ياخو كود إحالة خاص بيه، منفصل على كود الكارت.</p>
+      <button class="btn alt" id="rcm">تفعيل كود الإحالة للحرفاء القدام</button>
+      <div class="msg" id="e15"></div></div>
     <div class="box" id="spb" hidden><h3>الدعم</h3>
       <p class="hint" style="margin-top:0">عندك مشكل ولا الصفحة ما تخدمش؟ ابعثلنا.</p>
       <a class="btn ok" id="spa" target="_blank" rel="noopener">💬 كلّم الدعم على واتساب</a></div>
@@ -204,7 +214,7 @@ const z2=n=>String(n).padStart(2,"0");
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const SUPPORT=""; // رقم واتساب الدعم بصيغة دولية، مثال: 21620123456
 
-let uid=null,sid=null,shop=null,cur=null;
+let uid=null,sid=null,shop=null,cur=null,busy=false;
 const sref=()=>doc(db,"shops",sid);
 const cref=c=>doc(db,"shops",sid,"cards",c);
 const lref=i=>doc(db,"shops",sid,"log",i);
@@ -214,11 +224,11 @@ const rt=id=>"🎁 "+(item(id)?item(id).name:"هدية")+" مجانا";
 function defShop(name){
   return {name,t:Date.now(),
     items:[{id:"i30",name:"30 مل",price:35,n:0,r:"i30"},{id:"i50",name:"50 مل",price:55,n:5,r:"i30"},{id:"i100",name:"100 مل",price:100,n:3,r:"i50"}],
-    refs:[{id:"r1",count:10,item:"i30",r:"i30"},{id:"r2",count:5,item:"i100",r:"i30"}],cat:[]};
+    refs:[{id:"r1",count:5,item:"*",r:"i30"}],cat:[]};
 }
 function fix(){
   shop.items.forEach(it=>{if(!item(it.r))it.r=it.id});
-  shop.refs.forEach(R=>{if(!item(R.item))R.item=shop.items[0].id;if(!item(R.r))R.r=shop.items[0].id});
+  shop.refs.forEach(R=>{if(R.item!=="*"&&!item(R.item))R.item=shop.items[0].id;if(!item(R.r))R.r=shop.items[0].id});
 }
 function stamp(c,id){
   const it=item(id);if(!it||!(it.n>0))return {s:false,r:null,n:0};
@@ -257,6 +267,17 @@ onAuthStateChanged(auth,async u=>{
   $("ttl").textContent="🌸 "+shop.name;sub(1);settings();sizes();pfOpts();customers();
   if(SUPPORT){$("spb").hidden=false;$("spa").href="https://wa.me/"+SUPPORT+"?text="+encodeURIComponent("مرحبا، عندي مشكل في كارت الفيديلتي. المحل: "+shop.name)}
 });
+
+/* رابط التفعيل من المزوّد: #k=hex(email:password) يدخل بيه أوتوماتيك لصفحة إنشاء الحساب */
+(async()=>{
+  const m=/^#k=([0-9a-f]+)$/.exec(location.hash);if(!m)return;
+  history.replaceState(null,"",location.pathname+location.search);
+  try{
+    const s=new TextDecoder().decode(Uint8Array.from(m[1].match(/../g),h=>parseInt(h,16)));
+    const i=s.indexOf(":");
+    await signInWithEmailAndPassword(auth,s.slice(0,i),s.slice(i+1));
+  }catch(e){say("e2","رابط التفعيل ما خدمش. اطلب من المزوّد رابط جديد.",1)}
+})();
 
 /* first login: owner creates his own account */
 $("nx").onclick=()=>signOut(auth);
@@ -299,7 +320,7 @@ async function findCard(){
   const v=$("sp").value.trim().toUpperCase();if(!v)return null;
   if(/^\d{8}$/.test(v)){
     const r=await getDocs(query(collection(db,"shops",sid,"cards"),where("phone","==",v)));
-    return r.empty?null:r.docs[0].data();
+    return r.empty?null:r.docs.map(d=>d.data()).sort((a,b)=>(b.buys||0)-(a.buys||0))[0];
   }
   if(v.length!==6)return null;
   const r=await getDoc(cref(v));return r.exists()?r.data():null;
@@ -320,7 +341,7 @@ function pfOpts(){
 }
 function sizes(){
   const h=$("sb");h.textContent="";const c=curPf();
-  shop.items.forEach(it=>{const b=el("button",null,it.name+" · "+pprice(c,it)+" د");b.onclick=()=>sell(it.id);h.appendChild(b)});
+  shop.items.forEach(it=>{const b=el("button",null,it.name+" · "+pprice(c,it)+" د");b.disabled=busy;b.onclick=()=>sell(it.id);h.appendChild(b)});
 }
 $("pfs").onchange=sizes;
 async function info(){
@@ -328,7 +349,12 @@ async function info(){
   try{cur=await findCard()}catch(e){cur=null}
   if(!cur){$("ci").textContent="";return}
   $("ci").textContent="الحريف: "+cur.name+" · "+(cur.buys||0)+" مشتريات";
-  cur.pend.forEach((r,j)=>{const b=el("button","btn ok","اعطي "+rt(r));b.onclick=()=>gift(j);pq.appendChild(b)});
+  const byPh=/^\d{8}$/.test($("sp").value.trim());
+  if(cur.pend.length&&byPh)pq.appendChild(el("div","hint","🎁 عندو "+cur.pend.length+" هدية معلقة. للتسليم لازم الحريف يوري الـ QR ولا كود كارتو (إذا نساه، ابعثلو الكود بالواتساب تحت)."));
+  else cur.pend.forEach((r,j)=>{const b=el("button","btn ok","اعطي "+rt(r));b.onclick=()=>gift(j);pq.appendChild(b)});
+  const fc=el("a","btn alt","📲 ابعث الكود للحريف (واتساب)");
+  fc.href=wa(cur.phone,"مرحبا "+cur.name+"، كود كارتك في "+shop.name+" هو: "+cur.code+". احتفظ بيه باش تفتح كارتك من أي تليفون.");
+  fc.target="_blank";fc.rel="noopener";pq.appendChild(fc);
   if(!cur.vf){
     const w=el("div","hint","⚠ النمرة ما تأكدتش بعد. الكود المنتظر في رد الحريف: "+cur.code);
     const a=el("a","btn alt","📲 ابعث رسالة تأكيد (واتساب)");
@@ -345,26 +371,42 @@ async function commit(batch,m){
   await info();customers();
 }
 async function gift(j){
+  if(busy)return;
+  busy=true;sizes();
+  try{await doGift(j)}finally{busy=false;sizes()}
+}
+async function doGift(j){
   const c=await findCard();if(!c||j>=c.pend.length)return;
-  const r=c.pend[j];c.pend.splice(j,1);
+  const r=c.pend[j];
+  if(!confirm("تسليم "+rt(r)+" لـ "+c.name+" ؟"))return;
+  c.pend.splice(j,1);
   const e={id:nid(),t:Date.now(),k:"gift",p:c.code,cn:c.name,r,u:0};
   const b=writeBatch(db);b.set(cref(c.code),c);b.set(lref(e.id),e);
   await commit(b,"✓ تسلّمت "+rt(r));
 }
 async function sell(id){
+  if(busy)return;
+  busy=true;sizes();
+  try{await doSell(id)}finally{busy=false;sizes()}
+}
+async function doSell(id){
   const c=await findCard();if(!c){say("e3","ما لقيناش الحريف",1);return}
+  const it0=item(id),pf0=curPf();
+  if(!confirm("متأكد من البيع؟\n\nالحريف: "+c.name+"\nالمنتج: "+it0.name+(pf0?" «"+pf0.name+"»":"")+"\nالسعر: "+pprice(pf0,it0)+" د"))return;
   const it=item(id),t=Date.now(),st=stamp(c,id),pf=curPf();
   const e={id:nid(),t,k:"sale",p:c.code,cn:c.name,i:id,nm:it.name,pr:pprice(pf,it),pf:pf?pf.name:"",n:st.n,s:st.s,r:st.r,u:0,pl:c.last||0,ra:[]};
+  const first=(c.buys||0)===0;
   c.buys=(c.buys||0)+1;c.last=t;
   c.hist=[{id:e.id,t,nm:it.name,r:st.r},...(c.hist||[])].slice(0,5);
   c.cnt=c.cnt||{};
   let R=null;
-  if(c.ref&&c.ref!==c.code){try{const rs=await getDoc(cref(c.ref));if(rs.exists())R=rs.data()}catch(x){}}
+  // الإحالة تتحسب كان في أول شراء للصديق، وتلقى المُحيل بكود الإحالة (rc) موش بكود الكارت
+  if(first&&c.ref&&c.ref!==c.rc){try{const rs=await getDocs(query(collection(db,"shops",sid,"cards"),where("rc","==",c.ref),limit(1)));if(!rs.empty){R=rs.docs[0].data();if(R.code===c.code)R=null}}catch(x){}}
   if(R){
     R.rp=R.rp||{};
     shop.refs.forEach(rule=>{
-      if(rule.item!==id||c.cnt[rule.id])return;
-      const pre=(R.rp[rule.id]||[]).slice();let cu=[...pre,c.code],g=null;
+      if((rule.item!=="*"&&rule.item!==id)||c.cnt[rule.id])return;
+      const pre=(R.rp[rule.id]||[]).slice();let cu=[...pre,c.rc||c.code],g=null;
       c.cnt[rule.id]=1;
       if(cu.length>=rule.count){g=rule.r;R.pend.push(g);cu=[]}
       R.rp[rule.id]=cu;e.ra.push({rid:rule.id,rp:R.code,fp:c.code,g,pre});
@@ -382,7 +424,7 @@ async function sell(id){
 async function customers(){
   const h=$("ls");h.textContent="";
   try{
-    const r=await getDocs(collection(db,"shops",sid,"cards"));
+    const r=await getDocs(query(collection(db,"shops",sid,"cards"),orderBy("t","desc"),limit(20)));
     if(r.empty){h.textContent="ما فماش حرفاء مازال";return}
     r.docs.forEach(d=>{
       const c=d.data(),row=el("div","row");
@@ -466,7 +508,8 @@ function settings(){
   const f=$("rfl");f.textContent="";
   shop.refs.forEach((R,i)=>{
     const r=el("div","g4"),n=el("input"),a=el("select"),b=el("select"),x=el("button",null,"✕");
-    n.id="rc"+i;n.type="number";n.value=R.count;a.id="ri"+i;b.id="rr"+i;opts(a,R.item);opts(b,R.r);
+    n.id="rc"+i;n.type="number";n.value=R.count;a.id="ri"+i;b.id="rr"+i;const any=el("option",null,"أي حجم");any.value="*";if(R.item==="*")any.selected=true;a.appendChild(any);
+    opts(a,R.item);opts(b,R.r);
     x.onclick=async()=>{collect();shop.refs.splice(i,1);await saveShop();settings()};
     [n,a,b,x].forEach(e=>r.appendChild(e));f.appendChild(r);
   });
@@ -505,7 +548,7 @@ $("ab").onclick=async()=>{
 };
 $("rfa").onclick=async()=>{
   collect();const it=shop.items;
-  shop.refs.push({id:nid(),count:5,item:it[it.length-1].id,r:it[0].id});await saveShop();settings();
+  shop.refs.push({id:nid(),count:5,item:"*",r:it[0].id});await saveShop();settings();
 };
 $("sv").onclick=async()=>{collect();fix();if(await saveShop()){say("e5","✓ تحفظ");sizes();pfOpts();poster()}};
 function poster(){
@@ -582,7 +625,7 @@ $("rsf").onchange=async()=>{
     const ops=[];
     d.cards.forEach(c=>{if(c&&typeof c.code==="string"&&c.code.length===6)ops.push([cref(c.code),c])});
     (d.log||[]).forEach(e=>{if(e&&e.id)ops.push([lref(e.id),e])});
-    for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);ops.slice(i,i+400).forEach(o=>b.set(o[0],o[1]));await b.commit()}
+    for(let i=0;i<ops.length;i+=15){const b=writeBatch(db);ops.slice(i,i+15).forEach(o=>b.set(o[0],o[1]));await b.commit()}
     shop={...d.shop,owner:shop.owner};
     if(!Array.isArray(shop.cat))shop.cat=[];if(!Array.isArray(shop.refs))shop.refs=[];
     await setDoc(sref(),shop);
@@ -707,16 +750,16 @@ $("bgf").onchange=async()=>{
   const f=$("bgf").files[0];if(!f)return;
   try{
     const bmp=await createImageBitmap(f);
-    let max=900,q=0.6,url="";
-    for(let i=0;i<4;i++){
+    const LIM=130000;let max=720,q=0.6,url="";
+    for(let i=0;i<6;i++){
       const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");
       c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
       c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
       url=c.toDataURL("image/jpeg",q);
-      if(url.length<350000)break;
-      max=Math.round(max*0.75);q=Math.max(0.35,q-0.1);
+      if(url.length<LIM)break;
+      max=Math.round(max*0.8);q=Math.max(0.4,q-0.07);
     }
-    if(url.length>=350000){say("e10","الصورة كبيرة برشا. اختار صورة أخرى.",1)}
+    if(url.length>=LIM){say("e10","الصورة كبيرة برشا. اختار صورة أخرى.",1)}
     else await setBg({t:"img",v:url,o:curO()});
   }catch(e){say("e10","ما نجمناش نقراو الصورة.",1)}
   $("bgf").value="";
@@ -749,21 +792,74 @@ $("sem").onclick=async()=>{
   }catch(e){say("e11",errs[e.code]||"ما تبعثش الرابط. تثبت من الإيميل وكلمة المرور.",1)}
 };
 
-/* camera */
+/* فهرس النمر للحرفاء القدام */
+$("phb").onclick=async()=>{
+  say("e14","جاري التحديث...");
+  try{
+    const cards=await allCards();
+    for(let k=0;k<cards.length;k+=15){
+      const b=writeBatch(db);
+      cards.slice(k,k+15).forEach(c=>{if(/^\d{8}$/.test(c.phone||""))b.set(doc(db,"shops",sid,"phones",c.phone),{t:Date.now()})});
+      await b.commit();
+    }
+    say("e14","✓ تحدّث الفهرس ("+cards.length+" حرفاء)");
+  }catch(e){say("e14","ما تحدّثش. تثبت من القواعد والإنترنت.",1)}
+};
+
+/* كود الإحالة للحرفاء القدام + تحويل الإحالات القديمة */
+const AL6="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const rnd6=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return Array.from(a,x=>AL6[x%32]).join("")};
+$("rcm").onclick=async()=>{
+  say("e15","جاري التحديث...");
+  try{
+    const cards=await allCards();
+    const byCode={},rcs=new Set(),chg=new Set(),fresh=new Set();
+    cards.forEach(c=>{byCode[c.code]=c;if(c.rc)rcs.add(c.rc)});
+    cards.forEach(c=>{if(!c.rc){let r;do{r=rnd6()}while(rcs.has(r)||byCode[r]);c.rc=r;rcs.add(r);chg.add(c.code);fresh.add(c.code)}});
+    cards.forEach(c=>{
+      if(c.ref&&byCode[c.ref]&&!rcs.has(c.ref)){c.ref=byCode[c.ref].rc;chg.add(c.code)}
+      const rp=c.rp||{};
+      Object.keys(rp).forEach(k=>{rp[k]=(rp[k]||[]).map(x=>{if(byCode[x]&&!rcs.has(x)){chg.add(c.code);return byCode[x].rc}return x})});
+    });
+    const list=cards.filter(c=>chg.has(c.code));
+    for(let k=0;k<list.length;k+=7){
+      const b=writeBatch(db);
+      list.slice(k,k+7).forEach(c=>{b.set(cref(c.code),c);if(fresh.has(c.code))b.set(doc(db,"shops",sid,"refcodes",c.rc),{t:Date.now()})});
+      await b.commit();
+    }
+    say("e15","✓ تحدّث ("+list.length+" حرفاء)");
+  }catch(e){say("e15","ما تحدّثش. تثبت من القواعد والإنترنت.",1)}
+};
+
+/* camera: BarcodeDetector (Chrome Android) أو jsQR (iPhone وغيره) */
 let stream=null,timer=null;
 $("sc").onclick=()=>{
-  if(!("BarcodeDetector" in window)||!navigator.mediaDevices){say("e3","السكانر يخدم في Chrome على Android برك. اكتب النمرة ولا الكود.",1);return}
-  const det=new BarcodeDetector({formats:["qr_code"]}),v=$("vd");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("e3","الكاميرا ما تخدمش في هذا المتصفح. اكتب النمرة ولا الكود.",1);return}
+  const native="BarcodeDetector" in window;
+  if(!native&&typeof jsQR!=="function"){say("e3","السكانر ما تحملش. تثبت من الإنترنت، ولا اكتب النمرة ولا الكود.",1);return}
+  stopCam();
+  const det=native?new BarcodeDetector({formats:["qr_code"]}):null,v=$("vd");
+  const cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
+  const hit=raw=>{if(/^FID:[A-Z2-9]{6}$/.test(raw||"")){$("sp").value=raw.slice(4);stopCam();info()}};
   navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(st=>{
     stream=st;v.srcObject=st;v.hidden=false;v.play();
-    timer=setInterval(()=>{
-      det.detect(v).then(c=>{
-        if(c.length&&/^FID:[A-Z2-9]{6}$/.test(c[0].rawValue)){$("sp").value=c[0].rawValue.slice(4);stopCam();info()}
-      }).catch(()=>{});
-    },500);
+    let wait=false;
+    timer=setInterval(async()=>{
+      if(wait)return;wait=true;
+      try{
+        if(det){const c=await det.detect(v);if(c.length)hit(c[0].rawValue)}
+        else if(v.videoWidth){
+          const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);
+          cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);
+          const q=jsQR(cx.getImageData(0,0,w,h).data,w,h);
+          if(q)hit(q.data);
+        }
+      }catch(e){}
+      wait=false;
+    },det?500:250);
   }).catch(()=>say("e3","ما نجمناش نحلو الكاميرا. اكتب النمرة ولا الكود.",1));
 };
-function stopCam(){clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());$("vd").hidden=true}
+function stopCam(){clearInterval(timer);timer=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("vd").hidden=true}
 </script>
 </body>
 </html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لوحة المزوّد</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#faf6ef;--card:#fff;--ink:#2a2118;--mute:#7a6b5a;--gold:#b8893a;--line:#e6dccb;--ok:#2f7d4f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#171310;--card:#221c17;--ink:#f3ebdf;--mute:#a8998a;--gold:#d8a752;--line:#3a3028;--ok:#5fbf86;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+main{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:6px 0 14px;text-align:center}
+h3{font-size:15px;margin:10px 0 6px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 4px}
+input{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink)}
+.btn{width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:var(--gold);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.5}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ok{background:var(--ok)}
+a.btn{display:block;text-align:center;text-decoration:none}
+.msg{margin-top:10px;font-size:14px;color:var(--ok);text-align:center}
+.err{color:#c0392b}
+.hint{font-size:13px;color:var(--mute);margin-top:4px;word-break:break-all}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;font-size:14px}
+.row button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:4px 9px;font:inherit;font-size:13px;cursor:pointer}
+.pf{padding:10px 0;border-bottom:1px solid var(--line)}
+.pf:last-child{border:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>🛠️ لوحة المزوّد</h1>
+<div id="boot" class="box hint">جاري التحميل...</div>
+<script>setTimeout(function(){var b=document.getElementById("boot");if(b&&!b.hidden){b.textContent="الصفحة ما تحملتش. افتحها من رابط الموقع (https://...) وتثبت من الإنترنت.";b.className="box err hint"}},4000)</script>
+
+<div id="auth" class="box" hidden>
+  <h3>دخول المزوّد</h3>
+  <label>الإيميل</label><input id="ae" type="email" autocomplete="username">
+  <label>كلمة المرور</label><input id="ap" type="password" autocomplete="current-password">
+  <button class="btn" id="lb">دخول</button>
+  <div class="msg err" id="e0"></div>
+</div>
+
+<div id="panel" hidden>
+  <div class="box row"><span id="who"></span><button id="lo">خروج</button></div>
+
+  <div class="box">
+    <h3>محل جديد</h3>
+    <label>اسم المحل</label><input id="nn" maxlength="40">
+    <label>نمرة واتساب صاحب المحل (اختياري، 8 أرقام)</label><input id="nph" inputmode="numeric" maxlength="8">
+    <button class="btn" id="nb">اعمل المحل</button>
+    <div class="msg" id="e1"></div>
+    <div id="res"></div>
+  </div>
+
+  <div class="box"><h3>المحلات</h3><div id="ls"></div></div>
+</div>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDocs,deleteDoc,collection} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+document.getElementById("boot").hidden=true;
+const cfg={apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+const auth2=getAuth(initializeApp(cfg,"second"));
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const say=(id,t,bad)=>{const e=$(id);e.textContent=t;e.className="msg"+(bad?" err":"")};
+const z2=n=>String(n).padStart(2,"0");
+const dt=t=>{if(!t)return"";const d=new Date(t);return z2(d.getDate())+"/"+z2(d.getMonth()+1)+"/"+d.getFullYear()};
+
+const AL="abcdefghjkmnpqrstuvwxyz23456789";
+const rnd=n=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return Array.from(a,x=>AL[x%AL.length]).join("")};
+const hex=s=>Array.from(new TextEncoder().encode(s),b=>b.toString(16).padStart(2,"0")).join("");
+const base=()=>new URL("./",location.href).href;
+const actLink=(e,p)=>base()+"owner.html#k="+hex(e+":"+p);
+
+function defShop(name){
+  return {name,t:Date.now(),
+    items:[{id:"i30",name:"30 مل",price:35,n:0,r:"i30"},{id:"i50",name:"50 مل",price:55,n:5,r:"i30"},{id:"i100",name:"100 مل",price:100,n:3,r:"i50"}],
+    refs:[{id:"r1",count:5,item:"*",r:"i30"}],cat:[]};
+}
+
+/* login */
+$("lb").onclick=()=>signInWithEmailAndPassword(auth,$("ae").value.trim(),$("ap").value)
+  .catch(()=>say("e0","الإيميل ولا كلمة المرور غالطين",1));
+$("lo").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{
+  if(!u){$("auth").hidden=false;$("panel").hidden=true;return}
+  $("auth").hidden=true;$("panel").hidden=false;$("who").textContent=u.email;list();
+});
+
+/* message + buttons */
+function msgText(name,e,p){
+  return "مرحبا 🌸 هذا رابط تفعيل كارت الفيديلتي متاع «"+name+"»:\n"+actLink(e,p)+
+    "\n\nحل الرابط واختار إيميلك وكلمة مرورك. الرابط يخدم مرة وحدة، ما تشاركوش مع أحد.";
+}
+function actions(box,name,ph,e,p){
+  const t=msgText(name,e,p);
+  const a=el("a","btn ok","📲 ابعث بالواتساب");
+  a.href="https://wa.me/"+(ph?"216"+ph:"")+"?text="+encodeURIComponent(t);a.target="_blank";a.rel="noopener";
+  const c=el("button","btn alt","📋 انسخ الرسالة");
+  c.onclick=async()=>{try{await navigator.clipboard.writeText(t);c.textContent="✓ تنسخت"}catch(x){window.prompt("انسخ الرسالة:",t)}};
+  box.appendChild(a);box.appendChild(c);
+}
+function showRes(name,ph,e,p){
+  const h=$("res");h.textContent="";
+  const w=el("div","pf");w.appendChild(el("b",null,"✓ "+name));
+  w.appendChild(el("div","hint","ابعث الرابط لصاحب المحل. هو يحلو ويختار إيميلو وكلمة مرورو."));
+  actions(w,name,ph,e,p);h.appendChild(w);
+}
+
+/* create shop */
+$("nb").onclick=async()=>{
+  const name=$("nn").value.trim(),ph=$("nph").value.replace(/\D/g,"");
+  if(!name){say("e1","اكتب اسم المحل",1);return}
+  if(ph&&!/^[2-59]\d{7}$/.test(ph)){say("e1","نمرة الواتساب غالطة",1);return}
+  $("nb").disabled=true;say("e1","جاري العمل...");
+  const email="s"+rnd(10)+"@fid-shop.com",pw=rnd(12);
+  try{
+    const sid=(await createUserWithEmailAndPassword(auth2,email,pw)).user.uid;
+    await signOut(auth2);
+    await setDoc(doc(db,"shops",sid),defShop(name));
+    await setDoc(doc(db,"admin_private",sid),{email,pw,name,ph,t:Date.now()});
+    say("e1","✓ تعمل المحل");$("nn").value="";$("nph").value="";
+    showRes(name,ph,email,pw);list();
+  }catch(e){say("e1","ما تعملش المحل ("+(e.code||"خطأ")+"). تثبت من القواعد والإنترنت.",1)}
+  $("nb").disabled=false;
+};
+
+/* list */
+async function del(id,name){
+  if(!confirm("تحذف المحل «"+name+"»؟ (ممكن برك كان ما تفعّلش)"))return;
+  try{await deleteDoc(doc(db,"shops",id));await deleteDoc(doc(db,"admin_private",id))}catch(e){alert("ما تحذفش")}
+  list();
+}
+async function list(){
+  const h=$("ls");h.textContent="جاري التحميل...";
+  try{
+    const [sr,pr]=await Promise.all([getDocs(collection(db,"shops")),getDocs(collection(db,"admin_private"))]);
+    const pv={};pr.docs.forEach(d=>{pv[d.id]=d.data()});
+    const rows=sr.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));
+    h.textContent="";
+    if(!rows.length){h.textContent="ما فماش محلات مازال";return}
+    rows.forEach(s=>{
+      const w=el("div","pf"),on=!!s.owner;
+      w.appendChild(el("b",null,s.name));
+      w.appendChild(el("div","hint",(on?"✓ مفعّل":"⏳ ما تفعّلش بعد")+" · "+dt(s.t)));
+      const lk=el("button","btn alt","🔗 نسخ رابط الحرفاء");
+      lk.onclick=async()=>{const u=base()+"?s="+s.id;try{await navigator.clipboard.writeText(u);lk.textContent="✓ تنسخ"}catch(x){window.prompt("الرابط:",u)}};
+      if(on){
+        if(pv[s.id])deleteDoc(doc(db,"admin_private",s.id)).catch(()=>{}); // كلمة المرور المؤقتة ما عادش لها فايدة
+        w.appendChild(lk);
+      }else if(pv[s.id]){
+        actions(w,s.name,pv[s.id].ph,pv[s.id].email,pv[s.id].pw);
+        w.appendChild(lk);
+        const x=el("button","btn alt","🗑 حذف (غلطة)");x.onclick=()=>del(s.id,s.name);w.appendChild(x);
+      }
+      h.appendChild(w);
+    });
+  }catch(e){h.textContent="ما نجمناش نجيبو المحلات. تثبت من الدخول والقواعد."}
+}
+</script>
+</body>
+</html>

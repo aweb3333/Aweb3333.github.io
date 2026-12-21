@@ -73,6 +73,7 @@ body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(-
   <h3 data-i="old_h"></h3>
   <label data-i="l_code"></label><input id="rc" maxlength="6" autocapitalize="characters">
   <button class="btn alt" id="rcb" data-i="b_open"></button>
+  <div class="hint" data-i="forgot"></div>
   <div class="msg err" id="e2"></div>
 </div>
 
@@ -93,7 +94,7 @@ body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(-
 </main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,doc,getDoc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 document.getElementById("boot").hidden=true;
 const db=getFirestore(initializeApp({apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6"}));
@@ -107,26 +108,26 @@ const dt=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,"0")+"/"+
 const I={
 ar:{ttl:"كارت الفيديلتي",nos_t:"ما لقيناش المحل.",nos_h:"سكاني الـ QR الي معلّق في المحل باش تحل صفحة الكارت متاعك.",
 reg_h:"اعمل كارتك",l_name:"الاسم",p_name:"مثال: سامي",l_phone:"نمرة التليفون (8 أرقام)",l_bd:"تاريخ الميلاد (اختياري، نخزنو اليوم والشهر برك)",
-l_ref:"كود صاحبك الي عرّفك (اختياري)",
+l_ref:"كود الإحالة متاع صاحبك الي عرّفك (اختياري)",
 consent:"أوافق على أن المحل يحفظ اسمي ونمرة تليفوني (وتاريخ ميلادي إن كتبتو) لتسيير الفيديلتي وإرسال عروض بالواتساب أو SMS. نجم نطلب حذف بياناتي أو إيقاف الرسائل في أي وقت من المحل.",
-b_mk:"اعمل كارتي",h_ver:"البايع يتأكد من نمرتك في أول شراء.",old_h:"عندك كارت من قبل؟",l_code:"اكتب كود الكارت (6 أحرف)",b_open:"افتح كارتي",
-hint_show:"وري الكود للبايع في كل شراء. احتفظ بالكود باش تفتح كارتك من أي تليفون.",b_out:"خروج من الكارت",
+b_mk:"اعمل كارتي",h_ver:"البايع يتأكد من نمرتك في أول شراء.",old_h:"عندك كارت من قبل؟",l_code:"اكتب كود الكارت (6 أحرف)",b_open:"افتح كارتي",forgot:"نسيت الكود؟ اطلبو من البايع في المحل.",
+hint_show:"وري كود الكارت (الـ QR) للبايع في كل شراء. هذا كود سري، ما تعطيهوش لحتى واحد. احتفظ بيه باش تفتح كارتك من أي تليفون.",b_out:"خروج من الكارت",
 e_form:"اكتب الاسم ونمرة تونسية من 8 أرقام (تبدأ بـ 2 أو 3 أو 4 أو 5 أو 9)",e_consent:"لازم توافق على الشروط باش تعمل الكارت",
-e_gen:"صار مشكل. عاود مرة أخرى.",e_card:"ما نجمناش نحلو الكارت. تثبت من الإنترنت.",e_code6:"الكود من 6 أحرف",e_wrong:"الكود غالط",
-shop:"المحل",mr:"كود الكارت هو كود الإحالة. عرّف بيه أصحابك.",gift:"هدية",free:"مجانا",ask:" — اطلبها من البايع",
+e_gen:"صار مشكل. عاود مرة أخرى.",e_dup:"النمرة هذي عندها كارت من قبل. إذا نسيت الكود، اطلبو من البايع في المحل وهو يبعثهولك بالواتساب.",e_card:"ما نجمناش نحلو الكارت. تثبت من الإنترنت.",e_code6:"الكود من 6 أحرف",e_wrong:"الكود غالط",
+shop:"المحل",mr:"كود الإحالة متاعك (هذا الي تعطيه لأصحابك):",gift:"هدية",free:"مجانا",ask:" — اطلبها من البايع",
 h_prod:"المنتجات والمكافآت",nore:"(بلا مكافأة)",win:"وتربح",cur:"د",h_cat:"العطور المتوفرة",men:"رجالي",women:"نسائي",special:"سعر خاص:",
-h_ref:"الإحالة",ref:(N,x,r,n)=>"جيب "+N+" أصدقاء جدد يشريو "+x+" ← تربح "+r+" ("+n+"/"+N+")",h_hist:"آخر مشترياتي",arrow:"←",tab_card:"💳 كارتي",tab_perf:"🧴 العطور",perf_empty:"ما فماش عطور مسجلة توا.",special_note:"سعر خاص"},
+h_ref:"الإحالة",anyp:"أي حجم",ref:(N,x,r,n)=>"جيب "+N+" أصدقاء جدد، أول شراء متاعهم ("+x+") ← تربح "+r+" ("+n+"/"+N+")",h_hist:"آخر مشترياتي",arrow:"←",tab_card:"💳 كارتي",tab_perf:"🧴 العطور",perf_empty:"ما فماش عطور مسجلة توا.",special_note:"سعر خاص"},
 fr:{ttl:"Carte de fidélité",nos_t:"Boutique introuvable.",nos_h:"Scannez le QR affiché en boutique pour ouvrir votre carte.",
 reg_h:"Créez votre carte",l_name:"Nom",p_name:"Ex : Sami",l_phone:"Numéro de téléphone (8 chiffres)",l_bd:"Date de naissance (facultatif, seuls le jour et le mois sont gardés)",
-l_ref:"Code de l'ami qui vous a parrainé (facultatif)",
+l_ref:"Code de parrainage de votre ami (facultatif)",
 consent:"J'accepte que la boutique conserve mon nom et mon numéro de téléphone (et ma date de naissance si je la renseigne) pour gérer le programme de fidélité et m'envoyer des offres par WhatsApp ou SMS. Je peux demander la suppression de mes données ou l'arrêt des messages à tout moment auprès de la boutique.",
-b_mk:"Créer ma carte",h_ver:"Le vendeur vérifiera votre numéro lors du premier achat.",old_h:"Vous avez déjà une carte ?",l_code:"Saisissez le code de la carte (6 caractères)",b_open:"Ouvrir ma carte",
-hint_show:"Montrez ce code au vendeur à chaque achat. Gardez-le pour ouvrir votre carte depuis n'importe quel téléphone.",b_out:"Quitter la carte",
+b_mk:"Créer ma carte",h_ver:"Le vendeur vérifiera votre numéro lors du premier achat.",old_h:"Vous avez déjà une carte ?",l_code:"Saisissez le code de la carte (6 caractères)",b_open:"Ouvrir ma carte",forgot:"Code oublié ? Demandez-le au vendeur en boutique.",
+hint_show:"Montrez le code de la carte (QR) au vendeur à chaque achat. Ce code est secret : ne le donnez à personne. Gardez-le pour ouvrir votre carte depuis n'importe quel téléphone.",b_out:"Quitter la carte",
 e_form:"Saisissez le nom et un numéro tunisien à 8 chiffres (commençant par 2, 3, 4, 5 ou 9)",e_consent:"Vous devez accepter les conditions pour créer la carte",
-e_gen:"Une erreur s'est produite. Réessayez.",e_card:"Impossible d'ouvrir la carte. Vérifiez votre connexion.",e_code6:"Le code fait 6 caractères",e_wrong:"Code incorrect",
-shop:"La boutique",mr:"Le code de la carte est votre code de parrainage. Partagez-le avec vos amis.",gift:"cadeau",free:"offert",ask:" — demandez-le au vendeur",
+e_gen:"Une erreur s'est produite. Réessayez.",e_dup:"Ce numéro a déjà une carte. Si vous avez oublié le code, demandez-le au vendeur en boutique : il vous l'enverra par WhatsApp.",e_card:"Impossible d'ouvrir la carte. Vérifiez votre connexion.",e_code6:"Le code fait 6 caractères",e_wrong:"Code incorrect",
+shop:"La boutique",mr:"Votre code de parrainage (à donner à vos amis) :",gift:"cadeau",free:"offert",ask:" — demandez-le au vendeur",
 h_prod:"Produits et récompenses",nore:"(sans récompense)",win:"et gagnez",cur:"DT",h_cat:"Parfums disponibles",men:"Hommes",women:"Femmes",special:"prix spécial :",
-h_ref:"Parrainage",ref:(N,x,r,n)=>"Parrainez "+N+" nouveaux amis qui achètent "+x+" → gagnez "+r+" ("+n+"/"+N+")",h_hist:"Mes derniers achats",arrow:"→",tab_card:"💳 Ma carte",tab_perf:"🧴 Parfums",perf_empty:"Aucun parfum pour le moment.",special_note:"prix spécial"}
+h_ref:"Parrainage",anyp:"toute taille",ref:(N,x,r,n)=>"Parrainez "+N+" nouveaux amis dont le premier achat est ("+x+") → gagnez "+r+" ("+n+"/"+N+")",h_hist:"Mes derniers achats",arrow:"→",tab_card:"💳 Ma carte",tab_perf:"🧴 Parfums",perf_empty:"Aucun parfum pour le moment.",special_note:"prix spécial"}
 };
 let LG="ar";
 try{const s=localStorage.getItem("fid_lang");LG=s||((navigator.language||"").toLowerCase().startsWith("fr")?"fr":"ar")}catch(e){}
@@ -166,7 +167,7 @@ function draw(){
   const A=t("arrow"),cu=t("cur"),cat=shop.cat||[];
   $("ms").textContent=shop.name||t("shop");$("mn").textContent=card.name;$("mc").textContent=card.code;
   try{const q=qrcode(0,"M");q.addData("FID:"+card.code);q.make();$("qr").innerHTML=q.createSvgTag(4,0)}catch(e){$("qr").textContent=card.code}
-  $("mr").textContent=shop.refs.length?t("mr"):"";
+  $("mr").textContent=(shop.refs.length&&card.rc)?t("mr")+" "+card.rc:"";
   const g=$("mg");g.textContent="";
   card.pend.forEach(r=>g.appendChild(el("div","gift",rt(r)+t("ask"))));
   const pg=$("mp");pg.textContent="";
@@ -180,7 +181,7 @@ function draw(){
     pg.appendChild(el("h4",null,t("h_ref")));
     shop.refs.forEach(R=>{
       const n=((card.rp||{})[R.id]||[]).length,w=el("div","it"),it=item(R.item);
-      w.appendChild(el("div",null,t("ref")(R.count,it?it.name:"",rt(R.r),n)));
+      w.appendChild(el("div",null,t("ref")(R.count,it?it.name:(R.item==="*"?t("anyp"):""),rt(R.r),n)));
       bar(w,n,R.count);pg.appendChild(w);
     });
   }
@@ -247,11 +248,14 @@ $("mk").onclick=async()=>{
   if(!n||!/^[2-59]\d{7}$/.test(p)){say("e1","e_form");return}
   if(!$("cs").checked){say("e1","e_consent");return}
   let f=$("rfi").value.trim().toUpperCase();
-  if(f){try{const r=await getDoc(cref(f));if(!r.exists())f=""}catch(e){f=""}}
-  const code=rnd(6);
-  const c={code,name:n,phone:p,bd:($("bdi").value||"").slice(5),ref:f,t:Date.now(),st:{},pend:[],buys:0,last:0,rp:{},cnt:{},hist:[],cs:true};
-  try{await setDoc(cref(code),c);try{localStorage.setItem(CK(),code)}catch(e){}say("e1","");watch(code)}
-  catch(e){say("e1","e_gen")}
+  // كود الإحالة يتأكد منو عبر وثيقة refcodes (ما تكشفش كود الكارت ولا معلومات المحال)
+  if(f){try{if(f.length!==6)f="";else{const r=await getDoc(doc(db,"shops",sid,"refcodes",f));if(!r.exists())f=""}}catch(e){f=""}}
+  const code=rnd(6);let rc=rnd(6);while(rc===code)rc=rnd(6);
+  const c={code,rc,name:n,phone:p,bd:($("bdi").value||"").slice(5),ref:f,t:Date.now(),st:{},pend:[],buys:0,last:0,rp:{},cnt:{},hist:[],cs:true};
+  // البطاقة + فهرس النمرة في عملية وحدة. إذا النمرة موجودة، القواعد ترفض الكتابة فتفشل العملية كلها.
+  const b=writeBatch(db);b.set(cref(code),c);b.set(doc(db,"shops",sid,"phones",p),{t:Date.now(),c:code});b.set(doc(db,"shops",sid,"refcodes",rc),{t:Date.now()});
+  try{await b.commit();try{localStorage.setItem(CK(),code)}catch(e){}say("e1","");watch(code)}
+  catch(e){say("e1",e&&e.code==="permission-denied"?"e_dup":"e_gen")}
 };
 $("rcb").onclick=async()=>{
   const c=$("rc").value.trim().toUpperCase();
