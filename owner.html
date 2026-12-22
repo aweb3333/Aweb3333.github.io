@@ -74,7 +74,7 @@ summary{cursor:pointer;color:var(--mute)}
 <main>
 <h1 id="ttl">🌸 لوحة صاحب المحل</h1>
 <div id="boot" class="box hint">جاري التحميل...</div>
-<script>setTimeout(function(){var b=document.getElementById("boot");if(b&&!b.hidden){b.textContent="الصفحة ما تحملتش. افتحها من رابط الموقع (https://...github.io) موش من الملف المحمّل، وتثبت من الإنترنت.";b.className="box err hint"}},4000)</script>
+<script>setTimeout(function(){var b=document.getElementById("boot");if(b&&!b.hidden){b.textContent="الصفحة ما تحملتش. افتحها من رابط الموقع (https://...github.io) موش من الملف المحمّل، وتثبت من الإنترنت.";b.className="box err hint"}},4000);if(!/^https?:$/.test(location.protocol)){var b0=document.getElementById("boot");b0.textContent="الصفحة مفتوحة من ملف في التليفون (content://) وهذا ما يخدمش. افتحها من رابط الموقع (https://...github.io) موش من الملفات المحمّلة.";b0.className="box err hint"}</script>
 
 <div id="auth" class="box" hidden>
   <h3>دخول صاحب المحل</h3>
@@ -203,7 +203,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,EmailAuthProvider,reauthenticateWithCredential,updatePassword,verifyBeforeUpdateEmail,createUserWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,getDocs,collection,query,where,orderBy,limit,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-document.getElementById("boot").hidden=true;
+if(/^https?:$/.test(location.protocol))document.getElementById("boot").hidden=true;
 const app=initializeApp({apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6"});
 const auth=getAuth(app),db=getFirestore(app);
 const app2=initializeApp(app.options,"second"),auth2=getAuth(app2);
@@ -254,7 +254,9 @@ onAuthStateChanged(auth,async u=>{
       if(q.empty){await signOut(auth);say("e2","هذا الحساب ما عندوش محل مفعّل. اتصل بمزوّد الخدمة.",1);return}
       s=q.docs[0];sid=s.id;
     }
-    shop=s.data();if(!Array.isArray(shop.cat))shop.cat=[];
+    shop=s.data();
+    if(shop.active===false){await signOut(auth);say("e2","اشتراك المحل موقوف. تواصل مع مزوّد الخدمة.",1);return}
+    if(!Array.isArray(shop.cat))shop.cat=[];
     if(!Array.isArray(shop.items)||!Array.isArray(shop.refs)){
       const d=defShop(shop.name||"محلي");
       shop={...d,...shop,items:Array.isArray(shop.items)?shop.items:d.items,refs:Array.isArray(shop.refs)?shop.refs:d.refs};

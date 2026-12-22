@@ -35,7 +35,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <main>
 <h1>🛠️ لوحة المزوّد</h1>
 <div id="boot" class="box hint">جاري التحميل...</div>
-<script>setTimeout(function(){var b=document.getElementById("boot");if(b&&!b.hidden){b.textContent="الصفحة ما تحملتش. افتحها من رابط الموقع (https://...) وتثبت من الإنترنت.";b.className="box err hint"}},4000)</script>
+<script>setTimeout(function(){var b=document.getElementById("boot");if(b&&!b.hidden){b.textContent="الصفحة ما تحملتش. افتحها من رابط الموقع (https://...) وتثبت من الإنترنت.";b.className="box err hint"}},4000);if(!/^https?:$/.test(location.protocol)){var b0=document.getElementById("boot");b0.textContent="الصفحة مفتوحة من ملف في التليفون (content://) وهذا ما يخدمش. افتحها من رابط الموقع (https://...github.io) موش من الملفات المحمّلة.";b0.className="box err hint"}</script>
 
 <div id="auth" class="box" hidden>
   <h3>دخول المزوّد</h3>
@@ -64,9 +64,9 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,setDoc,getDocs,deleteDoc,collection} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,setDoc,getDocs,deleteDoc,updateDoc,collection} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-document.getElementById("boot").hidden=true;
+if(/^https?:$/.test(location.protocol))document.getElementById("boot").hidden=true;
 const cfg={apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 const auth2=getAuth(initializeApp(cfg,"second"));
@@ -135,6 +135,14 @@ $("nb").onclick=async()=>{
   $("nb").disabled=false;
 };
 
+/* إيقاف / إعادة تفعيل محل */
+async function toggle(id,name,isOff){
+  const q=isOff?"تعاود تفعّل «"+name+"»؟":"توقف «"+name+"»؟\nصاحب المحل ما يعودش ينجم يدخل ولا يبيع، والحرفاء الجدد ما ينجموش يسجلو. الحرفاء القدام يشوفو كارتاتهم عادي.";
+  if(!confirm(q))return;
+  try{await updateDoc(doc(db,"shops",id),{active:isOff})}catch(e){alert("ما تبدّلش. تثبت من القواعد.")}
+  list();
+}
+
 /* list */
 async function del(id,name){
   if(!confirm("تحذف المحل «"+name+"»؟ (ممكن برك كان ما تفعّلش)"))return;
@@ -152,11 +160,14 @@ async function list(){
     rows.forEach(s=>{
       const w=el("div","pf"),on=!!s.owner;
       w.appendChild(el("b",null,s.name));
-      w.appendChild(el("div","hint",(on?"✓ مفعّل":"⏳ ما تفعّلش بعد")+" · "+dt(s.t)));
+      w.appendChild(el("div","hint",(s.active===false?"⏸ موقوف":on?"✓ مفعّل":"⏳ ما تفعّلش بعد")+" · "+dt(s.t)));
       const lk=el("button","btn alt","🔗 نسخ رابط الحرفاء");
       lk.onclick=async()=>{const u=base()+"?s="+s.id;try{await navigator.clipboard.writeText(u);lk.textContent="✓ تنسخ"}catch(x){window.prompt("الرابط:",u)}};
       if(on){
         if(pv[s.id])deleteDoc(doc(db,"admin_private",s.id)).catch(()=>{}); // كلمة المرور المؤقتة ما عادش لها فايدة
+        const tg=el("button","btn alt",s.active===false?"▶ إعادة التفعيل":"⏸ إيقاف المحل");
+        tg.onclick=()=>toggle(s.id,s.name,s.active===false);
+        w.appendChild(tg);
         w.appendChild(lk);
       }else if(pv[s.id]){
         actions(w,s.name,pv[s.id].ph,pv[s.id].email,pv[s.id].pw);

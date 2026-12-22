@@ -57,7 +57,7 @@ body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(-
 <div class="lang"><button id="lar">عربية</button><button id="lfr">Français</button></div>
 <h1 id="ttl">🌸 كارت الفيديلتي</h1>
 <div id="boot" class="box hint">جاري التحميل... / Chargement...</div>
-<script>setTimeout(function(){var b=document.getElementById("boot");if(b&&!b.hidden){b.textContent="الصفحة ما تحملتش. افتحها من رابط الموقع (https://...github.io) وتثبت من الإنترنت. / La page n'a pas chargé. Ouvrez le lien du site (https://...github.io) et vérifiez votre connexion.";b.className="box err hint"}},4000)</script>
+<script>setTimeout(function(){var b=document.getElementById("boot");if(b&&!b.hidden){b.textContent="الصفحة ما تحملتش. افتحها من رابط الموقع (https://...github.io) وتثبت من الإنترنت. / La page n'a pas chargé. Ouvrez le lien du site (https://...github.io) et vérifiez votre connexion.";b.className="box err hint"}},4000);if(!/^https?:$/.test(location.protocol)){var b0=document.getElementById("boot");b0.textContent="الصفحة مفتوحة من ملف في التليفون (content://) وهذا ما يخدمش. افتحها من رابط الموقع (https://...github.io) موش من الملفات المحمّلة.";b0.className="box err hint"}</script>
 <div id="nos" class="box" hidden><b data-i="nos_t"></b><div class="hint" data-i="nos_h"></div></div>
 
 <div id="reg" class="box" hidden>
@@ -96,7 +96,7 @@ body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(-
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,doc,getDoc,setDoc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-document.getElementById("boot").hidden=true;
+if(/^https?:$/.test(location.protocol))document.getElementById("boot").hidden=true;
 const db=getFirestore(initializeApp({apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6"}));
 const $=i=>document.getElementById(i);
 const AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -113,7 +113,7 @@ consent:"أوافق على أن المحل يحفظ اسمي ونمرة تليف
 b_mk:"اعمل كارتي",h_ver:"البايع يتأكد من نمرتك في أول شراء.",old_h:"عندك كارت من قبل؟",l_code:"اكتب كود الكارت (6 أحرف)",b_open:"افتح كارتي",forgot:"نسيت الكود؟ اطلبو من البايع في المحل.",
 hint_show:"وري كود الكارت (الـ QR) للبايع في كل شراء. هذا كود سري، ما تعطيهوش لحتى واحد. احتفظ بيه باش تفتح كارتك من أي تليفون.",b_out:"خروج من الكارت",
 e_form:"اكتب الاسم ونمرة تونسية من 8 أرقام (تبدأ بـ 2 أو 3 أو 4 أو 5 أو 9)",e_consent:"لازم توافق على الشروط باش تعمل الكارت",
-e_gen:"صار مشكل. عاود مرة أخرى.",e_dup:"النمرة هذي عندها كارت من قبل. إذا نسيت الكود، اطلبو من البايع في المحل وهو يبعثهولك بالواتساب.",e_card:"ما نجمناش نحلو الكارت. تثبت من الإنترنت.",e_code6:"الكود من 6 أحرف",e_wrong:"الكود غالط",
+e_gen:"صار مشكل. عاود مرة أخرى.",e_susp:"التسجيل موقوف مؤقتا في هذا المحل. اتصل بالمحل.",e_dup:"النمرة هذي عندها كارت من قبل. إذا نسيت الكود، اطلبو من البايع في المحل وهو يبعثهولك بالواتساب.",e_card:"ما نجمناش نحلو الكارت. تثبت من الإنترنت.",e_code6:"الكود من 6 أحرف",e_wrong:"الكود غالط",
 shop:"المحل",mr:"كود الإحالة متاعك (هذا الي تعطيه لأصحابك):",gift:"هدية",free:"مجانا",ask:" — اطلبها من البايع",
 h_prod:"المنتجات والمكافآت",nore:"(بلا مكافأة)",win:"وتربح",cur:"د",h_cat:"العطور المتوفرة",men:"رجالي",women:"نسائي",special:"سعر خاص:",
 h_ref:"الإحالة",anyp:"أي حجم",ref:(N,x,r,n)=>"جيب "+N+" أصدقاء جدد، أول شراء متاعهم ("+x+") ← تربح "+r+" ("+n+"/"+N+")",h_hist:"آخر مشترياتي",arrow:"←",tab_card:"💳 كارتي",tab_perf:"🧴 العطور",perf_empty:"ما فماش عطور مسجلة توا.",special_note:"سعر خاص"},
@@ -124,7 +124,7 @@ consent:"J'accepte que la boutique conserve mon nom et mon numéro de téléphon
 b_mk:"Créer ma carte",h_ver:"Le vendeur vérifiera votre numéro lors du premier achat.",old_h:"Vous avez déjà une carte ?",l_code:"Saisissez le code de la carte (6 caractères)",b_open:"Ouvrir ma carte",forgot:"Code oublié ? Demandez-le au vendeur en boutique.",
 hint_show:"Montrez le code de la carte (QR) au vendeur à chaque achat. Ce code est secret : ne le donnez à personne. Gardez-le pour ouvrir votre carte depuis n'importe quel téléphone.",b_out:"Quitter la carte",
 e_form:"Saisissez le nom et un numéro tunisien à 8 chiffres (commençant par 2, 3, 4, 5 ou 9)",e_consent:"Vous devez accepter les conditions pour créer la carte",
-e_gen:"Une erreur s'est produite. Réessayez.",e_dup:"Ce numéro a déjà une carte. Si vous avez oublié le code, demandez-le au vendeur en boutique : il vous l'enverra par WhatsApp.",e_card:"Impossible d'ouvrir la carte. Vérifiez votre connexion.",e_code6:"Le code fait 6 caractères",e_wrong:"Code incorrect",
+e_gen:"Une erreur s'est produite. Réessayez.",e_susp:"Les inscriptions sont temporairement suspendues. Contactez la boutique.",e_dup:"Ce numéro a déjà une carte. Si vous avez oublié le code, demandez-le au vendeur en boutique : il vous l'enverra par WhatsApp.",e_card:"Impossible d'ouvrir la carte. Vérifiez votre connexion.",e_code6:"Le code fait 6 caractères",e_wrong:"Code incorrect",
 shop:"La boutique",mr:"Votre code de parrainage (à donner à vos amis) :",gift:"cadeau",free:"offert",ask:" — demandez-le au vendeur",
 h_prod:"Produits et récompenses",nore:"(sans récompense)",win:"et gagnez",cur:"DT",h_cat:"Parfums disponibles",men:"Hommes",women:"Femmes",special:"prix spécial :",
 h_ref:"Parrainage",anyp:"toute taille",ref:(N,x,r,n)=>"Parrainez "+N+" nouveaux amis dont le premier achat est ("+x+") → gagnez "+r+" ("+n+"/"+N+")",h_hist:"Mes derniers achats",arrow:"→",tab_card:"💳 Ma carte",tab_perf:"🧴 Parfums",perf_empty:"Aucun parfum pour le moment.",special_note:"prix spécial"}
@@ -247,6 +247,7 @@ $("mk").onclick=async()=>{
   const n=$("cn").value.trim(),p=$("cp").value.replace(/\D/g,"");
   if(!n||!/^[2-59]\d{7}$/.test(p)){say("e1","e_form");return}
   if(!$("cs").checked){say("e1","e_consent");return}
+  if(shop&&shop.active===false){say("e1","e_susp");return}
   let f=$("rfi").value.trim().toUpperCase();
   // كود الإحالة يتأكد منو عبر وثيقة refcodes (ما تكشفش كود الكارت ولا معلومات المحال)
   if(f){try{if(f.length!==6)f="";else{const r=await getDoc(doc(db,"shops",sid,"refcodes",f));if(!r.exists())f=""}}catch(e){f=""}}
