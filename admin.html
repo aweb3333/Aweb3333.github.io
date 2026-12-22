@@ -68,7 +68,8 @@ import {getFirestore,doc,setDoc,getDocs,deleteDoc,updateDoc,collection} from "ht
 
 if(/^https?:$/.test(location.protocol))document.getElementById("boot").hidden=true;
 const cfg={apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6"};
-const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+// تطبيق باسم خاص: جلسة المزوّد منفصلة على جلسة صفحات المحلات (owner/index) في نفس المتصفح
+const app=initializeApp(cfg,"admin"),auth=getAuth(app),db=getFirestore(app);
 const auth2=getAuth(initializeApp(cfg,"second"));
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
