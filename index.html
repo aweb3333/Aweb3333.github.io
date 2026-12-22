@@ -37,6 +37,9 @@ input{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;fon
 .bar i{display:block;height:100%;background:#f5d58a}
 .gift{background:#f5d58a;color:#3a2a18;border-radius:10px;padding:6px 10px;margin-top:8px;font-size:14px;font-weight:600}
 .msg{margin-top:10px;font-size:14px;color:var(--ok);text-align:center}
+.ann{background:#f5d58a;color:#3a2a18;border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:600;line-height:1.7;display:flex;gap:8px}
+.ann div{white-space:pre-wrap;word-break:break-word}
+a.btn{display:block;text-align:center;text-decoration:none}
 .err{color:#c0392b}
 .hint{font-size:13px;color:var(--mute);text-align:center;margin-top:8px}
 body.hasbg h1,body.hasbg #vcard>.hint{background:var(--card);border-radius:12px;padding:6px 10px}
@@ -58,6 +61,8 @@ body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(-
 <h1 id="ttl">🌸 كارت الفيديلتي</h1>
 <div id="boot" class="box hint">جاري التحميل... / Chargement...</div>
 <script>setTimeout(function(){var b=document.getElementById("boot");if(b&&!b.hidden){b.textContent="الصفحة ما تحملتش. افتحها من رابط الموقع (https://...github.io) وتثبت من الإنترنت. / La page n'a pas chargé. Ouvrez le lien du site (https://...github.io) et vérifiez votre connexion.";b.className="box err hint"}},4000);if(!/^https?:$/.test(location.protocol)){var b0=document.getElementById("boot");b0.textContent="الصفحة مفتوحة من ملف في التليفون (content://) وهذا ما يخدمش. افتحها من رابط الموقع (https://...github.io) موش من الملفات المحمّلة.";b0.className="box err hint"}</script>
+<div id="ann" class="ann" hidden><span>📢</span><div id="annt"></div></div>
+<a id="wch" class="btn alt" target="_blank" rel="noopener" hidden data-i="b_ch"></a>
 <div id="nos" class="box" hidden><b data-i="nos_t"></b><div class="hint" data-i="nos_h"></div></div>
 
 <div id="reg" class="box" hidden>
@@ -110,24 +115,24 @@ ar:{ttl:"كارت الفيديلتي",nos_t:"ما لقيناش المحل.",nos_
 reg_h:"اعمل كارتك",l_name:"الاسم",p_name:"مثال: سامي",l_phone:"نمرة التليفون (8 أرقام)",l_bd:"تاريخ الميلاد (اختياري، نخزنو اليوم والشهر برك)",
 l_ref:"كود الإحالة متاع صاحبك الي عرّفك (اختياري)",
 consent:"أوافق على أن المحل يحفظ اسمي ونمرة تليفوني (وتاريخ ميلادي إن كتبتو) لتسيير الفيديلتي وإرسال عروض بالواتساب أو SMS. نجم نطلب حذف بياناتي أو إيقاف الرسائل في أي وقت من المحل.",
-b_mk:"اعمل كارتي",h_ver:"البايع يتأكد من نمرتك في أول شراء.",old_h:"عندك كارت من قبل؟",l_code:"اكتب كود الكارت (6 أحرف)",b_open:"افتح كارتي",forgot:"نسيت الكود؟ اطلبو من البايع في المحل.",
+b_mk:"اعمل كارتي",h_ver:"البايع يتأكد من نمرتك في أول شراء.",old_h:"عندك كارت من قبل؟",l_code:"اكتب كود الكارت (6 أحرف)",b_open:"افتح كارتي",b_ch:"📢 تابع قناتنا على واتساب (باش توصلك العروض)",forgot:"نسيت الكود؟ اطلبو من البايع في المحل.",
 hint_show:"وري كود الكارت (الـ QR) للبايع في كل شراء. هذا كود سري، ما تعطيهوش لحتى واحد. احتفظ بيه باش تفتح كارتك من أي تليفون.",b_out:"خروج من الكارت",
 e_form:"اكتب الاسم ونمرة تونسية من 8 أرقام (تبدأ بـ 2 أو 3 أو 4 أو 5 أو 9)",e_consent:"لازم توافق على الشروط باش تعمل الكارت",
 e_gen:"صار مشكل. عاود مرة أخرى.",e_susp:"التسجيل موقوف مؤقتا في هذا المحل. اتصل بالمحل.",e_dup:"النمرة هذي عندها كارت من قبل. إذا نسيت الكود، اطلبو من البايع في المحل وهو يبعثهولك بالواتساب.",e_card:"ما نجمناش نحلو الكارت. تثبت من الإنترنت.",e_code6:"الكود من 6 أحرف",e_wrong:"الكود غالط",
 shop:"المحل",mr:"كود الإحالة متاعك (هذا الي تعطيه لأصحابك):",gift:"هدية",free:"مجانا",ask:" — اطلبها من البايع",
 h_prod:"المنتجات والمكافآت",nore:"(بلا مكافأة)",win:"وتربح",cur:"د",h_cat:"العطور المتوفرة",men:"رجالي",women:"نسائي",special:"سعر خاص:",
-h_ref:"الإحالة",anyp:"أي حجم",ref:(N,x,r,n)=>"جيب "+N+" أصدقاء جدد، أول شراء متاعهم ("+x+") ← تربح "+r+" ("+n+"/"+N+")",h_hist:"آخر مشترياتي",arrow:"←",tab_card:"💳 كارتي",tab_perf:"🧴 العطور",perf_empty:"ما فماش عطور مسجلة توا.",special_note:"سعر خاص"},
+h_ref:"الإحالة",refd:"كل صديق جديد يعمل أول شراء (أي منتج) يتحسب ليك نقطة.",refn:n=>"🤝 أصحابك الي جبتهم: "+n,reft:(c,r,n)=>c+" أصدقاء ← "+r+" ("+Math.min(n,c)+"/"+c+")",refmsg:(n,o,l,x)=>"🎉 عندك "+n+" أصدقاء! تنجم تهز في المحل: "+o+"، ولا تكمل: باقيلك "+l+" باش تهز "+x+". هدية وحدة برك، والعداد يرجع لصفر بعدها.",refmax:(n,o)=>"🎉 عندك "+n+" أصدقاء! تنجم تهز في المحل: "+o+". هدية وحدة برك، والعداد يرجع لصفر بعدها.",h_hist:"آخر مشترياتي",arrow:"←",tab_card:"💳 كارتي",tab_perf:"🧴 العطور",perf_empty:"ما فماش عطور مسجلة توا.",special_note:"سعر خاص"},
 fr:{ttl:"Carte de fidélité",nos_t:"Boutique introuvable.",nos_h:"Scannez le QR affiché en boutique pour ouvrir votre carte.",
 reg_h:"Créez votre carte",l_name:"Nom",p_name:"Ex : Sami",l_phone:"Numéro de téléphone (8 chiffres)",l_bd:"Date de naissance (facultatif, seuls le jour et le mois sont gardés)",
 l_ref:"Code de parrainage de votre ami (facultatif)",
 consent:"J'accepte que la boutique conserve mon nom et mon numéro de téléphone (et ma date de naissance si je la renseigne) pour gérer le programme de fidélité et m'envoyer des offres par WhatsApp ou SMS. Je peux demander la suppression de mes données ou l'arrêt des messages à tout moment auprès de la boutique.",
-b_mk:"Créer ma carte",h_ver:"Le vendeur vérifiera votre numéro lors du premier achat.",old_h:"Vous avez déjà une carte ?",l_code:"Saisissez le code de la carte (6 caractères)",b_open:"Ouvrir ma carte",forgot:"Code oublié ? Demandez-le au vendeur en boutique.",
+b_mk:"Créer ma carte",h_ver:"Le vendeur vérifiera votre numéro lors du premier achat.",old_h:"Vous avez déjà une carte ?",l_code:"Saisissez le code de la carte (6 caractères)",b_open:"Ouvrir ma carte",b_ch:"📢 Suivez notre canal WhatsApp (pour recevoir les offres)",forgot:"Code oublié ? Demandez-le au vendeur en boutique.",
 hint_show:"Montrez le code de la carte (QR) au vendeur à chaque achat. Ce code est secret : ne le donnez à personne. Gardez-le pour ouvrir votre carte depuis n'importe quel téléphone.",b_out:"Quitter la carte",
 e_form:"Saisissez le nom et un numéro tunisien à 8 chiffres (commençant par 2, 3, 4, 5 ou 9)",e_consent:"Vous devez accepter les conditions pour créer la carte",
 e_gen:"Une erreur s'est produite. Réessayez.",e_susp:"Les inscriptions sont temporairement suspendues. Contactez la boutique.",e_dup:"Ce numéro a déjà une carte. Si vous avez oublié le code, demandez-le au vendeur en boutique : il vous l'enverra par WhatsApp.",e_card:"Impossible d'ouvrir la carte. Vérifiez votre connexion.",e_code6:"Le code fait 6 caractères",e_wrong:"Code incorrect",
 shop:"La boutique",mr:"Votre code de parrainage (à donner à vos amis) :",gift:"cadeau",free:"offert",ask:" — demandez-le au vendeur",
 h_prod:"Produits et récompenses",nore:"(sans récompense)",win:"et gagnez",cur:"DT",h_cat:"Parfums disponibles",men:"Hommes",women:"Femmes",special:"prix spécial :",
-h_ref:"Parrainage",anyp:"toute taille",ref:(N,x,r,n)=>"Parrainez "+N+" nouveaux amis dont le premier achat est ("+x+") → gagnez "+r+" ("+n+"/"+N+")",h_hist:"Mes derniers achats",arrow:"→",tab_card:"💳 Ma carte",tab_perf:"🧴 Parfums",perf_empty:"Aucun parfum pour le moment.",special_note:"prix spécial"}
+h_ref:"Parrainage",refd:"Chaque nouvel ami qui fait son premier achat (n'importe quel produit) vous rapporte un point.",refn:n=>"🤝 Amis parrainés : "+n,reft:(c,r,n)=>c+" amis → "+r+" ("+Math.min(n,c)+"/"+c+")",refmsg:(n,o,l,x)=>"🎉 Vous avez "+n+" amis ! Vous pouvez choisir en boutique : "+o+", ou continuer : encore "+l+" pour "+x+". Un seul cadeau à la fois, puis le compteur repart à zéro.",refmax:(n,o)=>"🎉 Vous avez "+n+" amis ! Vous pouvez choisir en boutique : "+o+". Un seul cadeau à la fois, puis le compteur repart à zéro.",h_hist:"Mes derniers achats",arrow:"→",tab_card:"💳 Ma carte",tab_perf:"🧴 Parfums",perf_empty:"Aucun parfum pour le moment.",special_note:"prix spécial"}
 };
 let LG="ar";
 try{const s=localStorage.getItem("fid_lang");LG=s||((navigator.language||"").toLowerCase().startsWith("fr")?"fr":"ar")}catch(e){}
@@ -148,6 +153,15 @@ const CK=()=>"fid_c_"+sid;
 const cref=c=>doc(db,"shops",sid,"cards",c);
 const item=id=>shop&&shop.items.find(x=>x.id===id);
 const rt=id=>"🎁 "+(item(id)?item(id).name:t("gift"))+" "+t("free");
+const rN=c=>c.rn!=null?c.rn:Math.max(0,...Object.values(c.rp||{}).map(a=>a.length));
+const WCH=/^https:\/\/((www\.)?whatsapp\.com\/|chat\.whatsapp\.com\/|wa\.me\/)/;
+function drawAnn(){
+  if(!shop)return;
+  const a=shop.ann,on=!!(a&&a.t&&(!a.d||a.d>Date.now()));
+  $("ann").hidden=!on;if(on)$("annt").textContent=a.t;
+  const w=$("wch"),ok=typeof shop.wch==="string"&&WCH.test(shop.wch);
+  w.hidden=!ok;if(ok)w.href=shop.wch;
+}
 
 function bar(w,v,m){const b=el("div","bar"),i=el("i");i.style.width=Math.min(100,v/m*100)+"%";b.appendChild(i);w.appendChild(b)}
 
@@ -163,6 +177,7 @@ $("lar").onclick=()=>{LG="ar";try{localStorage.setItem("fid_lang","ar")}catch(e)
 $("lfr").onclick=()=>{LG="fr";try{localStorage.setItem("fid_lang","fr")}catch(e){}applyLang()};
 
 function draw(){
+  drawAnn();
   if(!shop||!card)return;
   const A=t("arrow"),cu=t("cur"),cat=shop.cat||[];
   $("ms").textContent=shop.name||t("shop");$("mn").textContent=card.name;$("mc").textContent=card.code;
@@ -179,11 +194,19 @@ function draw(){
   });
   if(shop.refs.length){
     pg.appendChild(el("h4",null,t("h_ref")));
-    shop.refs.forEach(R=>{
-      const n=((card.rp||{})[R.id]||[]).length,w=el("div","it"),it=item(R.item);
-      w.appendChild(el("div",null,t("ref")(R.count,it?it.name:(R.item==="*"?t("anyp"):""),rt(R.r),n)));
-      bar(w,n,R.count);pg.appendChild(w);
+    pg.appendChild(el("div","hint",t("refd")));
+    const tiers=[...shop.refs].sort((a,b)=>a.count-b.count),n=rN(card);
+    pg.appendChild(el("div",null,t("refn")(n)));
+    tiers.forEach(R=>{
+      const w=el("div","it");
+      w.appendChild(el("div",null,t("reft")(R.count,rt(R.r),n)));
+      bar(w,Math.min(n,R.count),R.count);pg.appendChild(w);
     });
+    const open=tiers.filter(x=>x.count<=n),nx=tiers.find(x=>x.count>n);
+    if(open.length){
+      const o=open.map(x=>rt(x.r)).join(" / ");
+      pg.appendChild(el("div","gift",nx?t("refmsg")(n,o,nx.count-n,rt(nx.r)):t("refmax")(n,o)));
+    }
   }
   if((card.hist||[]).length){
     pg.appendChild(el("h4",null,t("h_hist")));
