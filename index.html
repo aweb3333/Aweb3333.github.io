@@ -152,7 +152,7 @@ try{if(sid)localStorage.setItem("fid_s",sid);else sid=localStorage.getItem("fid_
 const CK=()=>"fid_c_"+sid;
 const cref=c=>doc(db,"shops",sid,"cards",c);
 const item=id=>shop&&shop.items.find(x=>x.id===id);
-const rt=id=>"🎁 "+(item(id)?item(id).name:t("gift"))+" "+t("free");
+const rt=id=>(typeof id==="string"&&id.startsWith("c:")&&id.length>2)?"🎁 "+id.slice(2):"🎁 "+(item(id)?item(id).name:t("gift"))+" "+t("free");
 const rN=c=>c.rn!=null?c.rn:Math.max(0,...Object.values(c.rp||{}).map(a=>a.length));
 const refOnC=()=>!!shop&&shop.refOn!==false&&!!(shop.refs&&shop.refs.length);
 function drawRef(){if(!shop)return;const on=refOnC();$("rfl").hidden=$("rfi").hidden=!on}

@@ -130,8 +130,9 @@ summary{cursor:pointer;color:var(--mute)}
       <h3>المنتجات والمكافآت</h3>
       <div class="g5"><span>المنتج</span><span>السعر د.ت</span><span>عدد</span><span>المكافأة</span><span></span></div>
       <div id="st"></div>
+      <datalist id="rwl"></datalist>
       <div class="g5"><input id="an" placeholder="منتج جديد (مثال: بخور)"><input id="ap" type="number" placeholder="سعر"><span></span><span></span><button id="ab">زيد</button></div>
-      <p class="hint">«عدد» = كم مرة يشري الحريف هذا المنتج باش يربح المكافأة. 0 = بلا مكافأة.</p>
+      <p class="hint">«عدد» = كم مرة يشري الحريف هذا المنتج باش يربح المكافأة. 0 = بلا مكافأة. المكافأة: اختار منتج من القايمة (يتحسب مجاني)، ولا اكتب أي مكافأة أخرى بنفسك (مثال: خصم 5 دينار، حصة مجانا، قهوة مجانا).</p>
       <h3>الإحالة (مستويات الهدايا)</h3>
       <label><input type="checkbox" id="srf"> تفعيل الإحالة (الحريف يجيب أصحابو ويربح هدايا)</label>
       <div id="rfbox">
@@ -250,7 +251,10 @@ const sref=()=>doc(db,"shops",sid);
 const cref=c=>doc(db,"shops",sid,"cards",c);
 const lref=i=>doc(db,"shops",sid,"log",i);
 const item=id=>shop.items.find(x=>x.id===id);
-const rt=id=>"🎁 "+(item(id)?item(id).name:"هدية")+" مجانا";
+const isCw=r=>typeof r==="string"&&r.startsWith("c:")&&r.length>2;
+const rt=id=>isCw(id)?"🎁 "+id.slice(2):"🎁 "+(item(id)?item(id).name:"هدية")+" مجانا";
+const rwTxt=r=>isCw(r)?r.slice(2):(item(r)?item(r).name:"");
+const rwVal=(s,fb)=>{s=(s||"").trim();if(!s)return fb;const m=shop.items.find(y=>y.name===s);return m?m.id:"c:"+s.slice(0,40)};
 const E=()=>shop.em||"🌸";
 const CL=()=>shop.cl||(shop.type?"القائمة":"العطور");
 const CN=()=>shop.cn||(shop.type?"عنصر":"عطر");
@@ -265,8 +269,8 @@ function defShop(name){
     refs:[{id:"r1",count:5,item:"*",r:"i30"},{id:"r2",count:7,item:"*",r:"i50"},{id:"r3",count:10,item:"*",r:"i100"}],cat:[]};
 }
 function fix(){
-  shop.items.forEach(it=>{if(!item(it.r))it.r=it.id});
-  shop.refs.forEach(R=>{R.item="*";if(!item(R.r))R.r=shop.items[0].id});shop.refs.sort((a,b)=>a.count-b.count);
+  shop.items.forEach(it=>{if(!isCw(it.r)&&!item(it.r))it.r=it.id});
+  shop.refs.forEach(R=>{R.item="*";if(!isCw(R.r)&&!item(R.r))R.r=shop.items[0].id});shop.refs.sort((a,b)=>a.count-b.count);
 }
 function stamp(c,id){
   const it=item(id);if(!it||!(it.n>0))return {s:false,r:null,n:0};
@@ -543,9 +547,9 @@ function collect(){
   shop.em=$("semj").value.trim().slice(0,4)||"🌸";shop.cl=$("scl").value.trim();shop.cn=$("scn").value.trim();shop.gen=$("sgen").checked;shop.refOn=$("srf").checked;
   shop.items.forEach((it,i)=>{
     it.name=$("nm"+i).value.trim()||it.name;it.price=Math.max(0,parseFloat($("pr"+i).value)||0);
-    it.n=Math.max(0,parseInt($("n"+i).value,10)||0);it.r=$("r"+i).value;
+    it.n=Math.max(0,parseInt($("n"+i).value,10)||0);it.r=rwVal($("r"+i).value,it.r);
   });
-  shop.refs.forEach((R,i)=>{R.count=Math.max(1,parseInt($("rc"+i).value,10)||1);R.item="*";R.r=$("rr"+i).value});
+  shop.refs.forEach((R,i)=>{R.count=Math.max(1,parseInt($("rc"+i).value,10)||1);R.item="*";R.r=rwVal($("rr"+i).value,R.r)});
   shop.cat.forEach((c,i)=>{
     c.name=$("pn"+i).value.trim()||c.name;c.g=$("pg"+i).value;c.sp={};
     shop.items.forEach((it,j)=>{const v=parseFloat($("ps"+i+"_"+j).value);if(v>0)c.sp[it.id]=v});
@@ -559,19 +563,18 @@ const opts=(sel,cur)=>shop.items.forEach(y=>{const o=el("option",null,y.name);o.
 function settings(){
   $("sn").value=shop.name;
   $("semj").value=shop.em||"🌸";$("scl").value=shop.cl||"";$("scn").value=shop.cn||"";$("sgen").checked=GEN();$("srf").checked=shop.refOn!==false;$("rfbox").hidden=!$("srf").checked;
+  const dl=$("rwl");dl.textContent="";shop.items.forEach(y=>{const op=el("option");op.value=y.name;dl.appendChild(op)});
   const h=$("st");h.textContent="";
   shop.items.forEach((it,i)=>{
-    const r=el("div","g5"),a=el("input"),p=el("input"),n=el("input"),sel=el("select"),x=el("button",null,"✕");
-    a.id="nm"+i;a.value=it.name;p.id="pr"+i;p.type="number";p.value=it.price;n.id="n"+i;n.type="number";n.value=it.n;sel.id="r"+i;
-    opts(sel,it.r);
+    const r=el("div","g5"),a=el("input"),p=el("input"),n=el("input"),sel=el("input"),x=el("button",null,"✕");
+    a.id="nm"+i;a.value=it.name;p.id="pr"+i;p.type="number";p.value=it.price;n.id="n"+i;n.type="number";n.value=it.n;sel.id="r"+i;sel.setAttribute("list","rwl");sel.placeholder="مكافأة";sel.value=rwTxt(it.r);
     x.onclick=async()=>{if(shop.items.length<2)return;collect();shop.items.splice(i,1);fix();await saveShop();settings();sizes()};
     [a,p,n,sel,x].forEach(e=>r.appendChild(e));h.appendChild(r);
   });
   const f=$("rfl");f.textContent="";
   shop.refs.forEach((R,i)=>{
-    const r=el("div","g3"),n=el("input"),b=el("select"),x=el("button",null,"✕");
-    n.id="rc"+i;n.type="number";n.value=R.count;b.id="rr"+i;
-    opts(b,R.r);
+    const r=el("div","g3"),n=el("input"),b=el("input"),x=el("button",null,"✕");
+    n.id="rc"+i;n.type="number";n.value=R.count;b.id="rr"+i;b.setAttribute("list","rwl");b.placeholder="الهدية";b.value=rwTxt(R.r);
     x.onclick=async()=>{collect();shop.refs.splice(i,1);await saveShop();settings()};
     [n,b,x].forEach(e=>r.appendChild(e));f.appendChild(r);
   });
