@@ -70,7 +70,7 @@ body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(-
   <label data-i="l_name"></label><input id="cn" data-p="p_name" maxlength="40">
   <label data-i="l_phone"></label><input id="cp" inputmode="numeric" maxlength="8">
   <label data-i="l_bd"></label><input id="bdi" type="date">
-  <label data-i="l_ref"></label><input id="rfi" maxlength="6" autocapitalize="characters">
+  <label id="rfl" data-i="l_ref"></label><input id="rfi" maxlength="6" autocapitalize="characters">
   <label class="ck"><input type="checkbox" id="cs"><span data-i="consent"></span></label>
   <button class="btn" id="mk" data-i="b_mk"></button>
   <div class="hint" data-i="h_ver"></div>
@@ -154,6 +154,8 @@ const cref=c=>doc(db,"shops",sid,"cards",c);
 const item=id=>shop&&shop.items.find(x=>x.id===id);
 const rt=id=>"🎁 "+(item(id)?item(id).name:t("gift"))+" "+t("free");
 const rN=c=>c.rn!=null?c.rn:Math.max(0,...Object.values(c.rp||{}).map(a=>a.length));
+const refOnC=()=>!!shop&&shop.refOn!==false&&!!(shop.refs&&shop.refs.length);
+function drawRef(){if(!shop)return;const on=refOnC();$("rfl").hidden=$("rfi").hidden=!on}
 const WCH=/^https:\/\/((www\.)?whatsapp\.com\/|chat\.whatsapp\.com\/|wa\.me\/)/;
 function drawAnn(){
   if(!shop)return;
@@ -170,19 +172,19 @@ function applyLang(){
   document.querySelectorAll("[data-i]").forEach(e=>{e.textContent=t(e.dataset.i)});
   document.querySelectorAll("[data-p]").forEach(e=>{e.placeholder=t(e.dataset.p)});
   $("lar").className=LG==="ar"?"on":"";$("lfr").className=LG==="fr"?"on":"";
-  $("ttl").textContent="🌸 "+(shop?shop.name:t("ttl"));
+  $("ttl").textContent=(shop&&shop.em?shop.em:"🌸")+" "+(shop?shop.name:t("ttl"));
   draw();
 }
 $("lar").onclick=()=>{LG="ar";try{localStorage.setItem("fid_lang","ar")}catch(e){}applyLang()};
 $("lfr").onclick=()=>{LG="fr";try{localStorage.setItem("fid_lang","fr")}catch(e){}applyLang()};
 
 function draw(){
-  drawAnn();
+  drawAnn();drawRef();
   if(!shop||!card)return;
   const A=t("arrow"),cu=t("cur"),cat=shop.cat||[];
   $("ms").textContent=shop.name||t("shop");$("mn").textContent=card.name;$("mc").textContent=card.code;
   try{const q=qrcode(0,"M");q.addData("FID:"+card.code);q.make();$("qr").innerHTML=q.createSvgTag(4,0)}catch(e){$("qr").textContent=card.code}
-  $("mr").textContent=(shop.refs.length&&card.rc)?t("mr")+" "+card.rc:"";
+  $("mr").textContent=(refOnC()&&card.rc)?t("mr")+" "+card.rc:"";
   const g=$("mg");g.textContent="";
   card.pend.forEach(r=>g.appendChild(el("div","gift",rt(r)+t("ask"))));
   const pg=$("mp");pg.textContent="";
@@ -192,7 +194,7 @@ function draw(){
     w.appendChild(el("div",null,it.name+" · "+it.price+" "+cu+(it.n>0?" "+A+" "+v+"/"+it.n+" "+t("win")+" "+rt(it.r):" "+t("nore"))));
     if(it.n>0)bar(w,v,it.n);pg.appendChild(w);
   });
-  if(shop.refs.length){
+  if(refOnC()){
     pg.appendChild(el("h4",null,t("h_ref")));
     pg.appendChild(el("div","hint",t("refd")));
     const tiers=[...shop.refs].sort((a,b)=>a.count-b.count),n=rN(card);
@@ -223,11 +225,11 @@ function mtab(n){
 $("tc").onclick=()=>mtab(1);$("tp").onclick=()=>mtab(2);
 function drawPerf(){
   const h=$("vperf");h.textContent="";const cat=shop.cat||[];
-  $("tp").hidden=!cat.length;
+  $("tp").hidden=!cat.length;if(cat.length&&shop.cl)$("tp").textContent=shop.cl;
   if(!cat.length){h.appendChild(el("div","hint",t("perf_empty")));if(TAB===2)mtab(1);return}
   let anySp=false;
-  [["m",t("men")],["w",t("women")]].forEach(g=>{
-    const l=cat.filter(c=>c.g===g[0]);if(!l.length)return;
+  (shop.gen===false?[["*",shop.cl||t("tab_perf")]]:[["m",t("men")],["w",t("women")]]).forEach(g=>{
+    const l=g[0]==="*"?cat:cat.filter(c=>c.g===g[0]);if(!l.length)return;
     const box=el("div","box");box.appendChild(el("h3",null,g[1]));
     l.forEach(c=>{
       const w=el("div","pf"),has=shop.items.some(it=>c.sp&&c.sp[it.id]>0);
@@ -259,7 +261,7 @@ async function start(){
   try{
     const s=await getDoc(doc(db,"shops",sid));
     if(!s.exists()){$("nos").hidden=false;return}
-    shop=s.data();$("ttl").textContent="🌸 "+shop.name;applyBg(shop.bg);
+    shop=s.data();$("ttl").textContent=(shop.em||"🌸")+" "+shop.name;applyBg(shop.bg);
     onSnapshot(doc(db,"shops",sid),d=>{if(d.exists()){shop=d.data();applyBg(shop.bg);draw()}});
     let code=null;try{code=localStorage.getItem(CK())}catch(e){}
     if(code)watch(code);else $("reg").hidden=false;
@@ -271,7 +273,7 @@ $("mk").onclick=async()=>{
   if(!n||!/^[2-59]\d{7}$/.test(p)){say("e1","e_form");return}
   if(!$("cs").checked){say("e1","e_consent");return}
   if(shop&&shop.active===false){say("e1","e_susp");return}
-  let f=$("rfi").value.trim().toUpperCase();
+  let f=refOnC()?$("rfi").value.trim().toUpperCase():"";
   // كود الإحالة يتأكد منو عبر وثيقة refcodes (ما تكشفش كود الكارت ولا معلومات المحال)
   if(f){try{if(f.length!==6)f="";else{const r=await getDoc(doc(db,"shops",sid,"refcodes",f));if(!r.exists())f=""}}catch(e){f=""}}
   const code=rnd(6);let rc=rnd(6);while(rc===code)rc=rnd(6);

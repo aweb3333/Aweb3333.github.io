@@ -109,7 +109,7 @@ summary{cursor:pointer;color:var(--mute)}
       <button class="btn alt" id="sc">📷 سكاني QR</button>
       <video id="vd" hidden playsinline muted></video>
       <div id="ci" class="hint"></div>
-      <label>العطر (اختياري)</label><select id="pfs"></select>
+      <label id="pfl">العطر (اختياري)</label><select id="pfs"></select>
       <div id="sb" class="sz"></div>
       <div id="pq"></div>
       <div class="msg" id="e3"></div>
@@ -123,23 +123,30 @@ summary{cursor:pointer;color:var(--mute)}
   <div id="p3" hidden>
     <div class="box">
       <label>اسم المحل</label><input id="sn" maxlength="40">
+      <label>إيموجي العنوان</label><input id="semj" maxlength="4">
+      <label>اسم القائمة التفصيلية (مثال: العطور، المشروبات، الخدمات)</label><input id="scl" maxlength="30">
+      <label>اسم العنصر الواحد (مثال: عطر، مشروب، خدمة)</label><input id="scn" maxlength="20">
+      <label><input type="checkbox" id="sgen"> تقسيم القائمة إلى رجالي / نسائي</label>
       <h3>المنتجات والمكافآت</h3>
       <div class="g5"><span>المنتج</span><span>السعر د.ت</span><span>عدد</span><span>المكافأة</span><span></span></div>
       <div id="st"></div>
       <div class="g5"><input id="an" placeholder="منتج جديد (مثال: بخور)"><input id="ap" type="number" placeholder="سعر"><span></span><span></span><button id="ab">زيد</button></div>
       <p class="hint">«عدد» = كم مرة يشري الحريف هذا المنتج باش يربح المكافأة. 0 = بلا مكافأة.</p>
       <h3>الإحالة (مستويات الهدايا)</h3>
+      <label><input type="checkbox" id="srf"> تفعيل الإحالة (الحريف يجيب أصحابو ويربح هدايا)</label>
+      <div id="rfbox">
       <div class="g3"><span>عدد الأصدقاء</span><span>الهدية</span><span></span></div>
       <div id="rfl"></div>
       <button class="btn alt" id="rfa">+ مستوى جديد</button>
       <p class="hint">كل صديق جديد يعمل أول شراء (أي منتج) يتحسب نقطة للحريف. الحريف يختار وقتاش يهز: كي يوصل لعدد معين ياخو الهدية متاعو، أو يكمل لمستوى أكبر. هدية وحدة في المرة، وبعدها العداد يرجع لصفر. مثال: 5 ← 30 مل، 7 ← 50 مل، 10 ← 100 مل.</p>
+      </div>
       <button class="btn" id="sv">حفظ</button>
       <div class="msg" id="e5"></div>
     </div>
-    <div class="box"><h3>لائحة العطور</h3>
-      <p class="hint" style="margin-top:0">كل العطور بنفس الأسعار حسب الحجم (فوق). تنجم تحط سعر خاص لعطر معين.</p>
+    <div class="box"><h3 id="clh">لائحة العطور</h3>
+      <p class="hint" style="margin-top:0">كل العناصر بنفس الأسعار (فوق). تنجم تحط سعر خاص لعنصر معين.</p>
       <div id="cl"></div>
-      <div class="g3"><input id="cnn" placeholder="اسم عطر جديد" maxlength="40"><select id="cng"><option value="m">رجالي</option><option value="w">نسائي</option></select><button id="cna">زيد</button></div>
+      <div class="g3"><input id="cnn" placeholder="اسم جديد" maxlength="40"><select id="cng"><option value="m">رجالي</option><option value="w">نسائي</option></select><button id="cna">زيد</button></div>
       <button class="btn" id="sv2">حفظ</button>
       <div class="msg" id="e9"></div></div>
     <div class="box"><h3>ملصق المحل</h3>
@@ -193,7 +200,7 @@ summary{cursor:pointer;color:var(--mute)}
       <h3>📢 إعلان لكل الحرفاء</h3>
       <p class="hint" style="margin-top:0">تكتب العرض مرة وحدة، ويبان فوق كارت كل الحرفاء (والزوار) كي يحلو الصفحة. بلا ما تبعث لكل واحد.</p>
       <label>نص الإعلان</label>
-      <textarea id="annt" maxlength="280" rows="3" placeholder="مثال: تخفيض 20% على كل العطور حتى نهار الأحد 🌸"></textarea>
+      <textarea id="annt" maxlength="280" rows="3" placeholder="مثال: تخفيض 20% حتى نهار الأحد 🌸"></textarea>
       <label>يبان لمدة (أيام). 0 = حتى توقفو</label>
       <input id="annd" type="number" min="0" value="7">
       <button class="btn" id="annb">نشر الإعلان</button>
@@ -244,6 +251,11 @@ const cref=c=>doc(db,"shops",sid,"cards",c);
 const lref=i=>doc(db,"shops",sid,"log",i);
 const item=id=>shop.items.find(x=>x.id===id);
 const rt=id=>"🎁 "+(item(id)?item(id).name:"هدية")+" مجانا";
+const E=()=>shop.em||"🌸";
+const CL=()=>shop.cl||(shop.type?"القائمة":"العطور");
+const CN=()=>shop.cn||(shop.type?"عنصر":"عطر");
+const GEN=()=>shop.gen!==false;
+const refOn=()=>shop.refOn!==false&&!!(shop.refs&&shop.refs.length);
 // عدد الأصدقاء الي جابهم الحريف (للبطاقات القديمة: نحسبو من العدادات القديمة)
 const rN=c=>c.rn!=null?c.rn:Math.max(0,...Object.values(c.rp||{}).map(a=>a.length));
 
@@ -292,7 +304,7 @@ onAuthStateChanged(auth,async u=>{
   if(!shop.owner){$("auth").hidden=true;$("panel").hidden=true;$("setup").hidden=false;return}
   $("setup").hidden=true;
   $("auth").hidden=true;$("panel").hidden=false;$("who").textContent="لوحة صاحب المحل";applyBg(shop.bg);document.body.classList.remove("login");
-  $("ttl").textContent="🌸 "+shop.name;sub(1);settings();sizes();pfOpts();customers();
+  $("ttl").textContent=E()+" "+shop.name;sub(1);settings();sizes();pfOpts();customers();
   if(SUPPORT){$("spb").hidden=false;$("spa").href="https://wa.me/"+SUPPORT+"?text="+encodeURIComponent("مرحبا، عندي مشكل في كارت الفيديلتي. المحل: "+shop.name)}
 });
 
@@ -358,8 +370,10 @@ function pprice(c,it){return c&&c.sp&&c.sp[it.id]>0?c.sp[it.id]:it.price}
 function curPf(){const v=$("pfs").value;return shop.cat.find(c=>c.id===v)||null}
 function pfOpts(){
   const sel=$("pfs"),cu=sel.value;sel.textContent="";
-  const o0=el("option",null,"— بلا عطر محدد —");o0.value="";sel.appendChild(o0);
-  [["m","رجالي"],["w","نسائي"]].forEach(g=>{
+  $("pfl").textContent=CN()+" (اختياري)";$("pfl").hidden=sel.hidden=!shop.cat.length;
+  const o0=el("option",null,"— بلا "+CN()+" محدد —");o0.value="";sel.appendChild(o0);
+  if(!GEN())shop.cat.forEach(c=>{const o=el("option",null,c.name+(spTxt(c)?" ⭐":""));o.value=c.id;sel.appendChild(o)});
+  else [["m","رجالي"],["w","نسائي"]].forEach(g=>{
     const l=shop.cat.filter(c=>c.g===g[0]);if(!l.length)return;
     const og=el("optgroup");og.label=g[1];
     l.forEach(c=>{const o=el("option",null,c.name+(spTxt(c)?" ⭐":""));o.value=c.id;og.appendChild(o)});
@@ -381,7 +395,7 @@ async function info(){
   if(cur.pend.length&&byPh)pq.appendChild(el("div","hint","🎁 عندو "+cur.pend.length+" هدية معلقة. للتسليم لازم الحريف يوري الـ QR ولا كود كارتو (إذا نساه، ابعثلو الكود بالواتساب تحت)."));
   else cur.pend.forEach((r,j)=>{const b=el("button","btn ok","اعطي "+rt(r));b.onclick=()=>gift(j);pq.appendChild(b)});
   const rn=rN(cur),tiers=[...shop.refs].sort((a,b)=>a.count-b.count);
-  if(tiers.length&&rn>0){
+  if(refOn()&&tiers.length&&rn>0){
     const nx=tiers.find(x=>x.count>rn);
     pq.appendChild(el("div","hint","🤝 جاب "+rn+" أصدقاء"+(nx?" · باقي "+(nx.count-rn)+" لـ "+rt(nx.r):"")));
     const open=tiers.filter(x=>x.count<=rn).reverse();
@@ -452,7 +466,7 @@ async function doSell(id){
   c.cnt=c.cnt||{};
   let R=null;
   // الإحالة تتحسب كان في أول شراء للصديق، وتلقى المُحيل بكود الإحالة (rc) موش بكود الكارت
-  if(first&&c.ref&&c.ref!==c.rc){try{const rs=await getDocs(query(collection(db,"shops",sid,"cards"),where("rc","==",c.ref),limit(1)));if(!rs.empty){R=rs.docs[0].data();if(R.code===c.code)R=null}}catch(x){}}
+  if(refOn()&&first&&c.ref&&c.ref!==c.rc){try{const rs=await getDocs(query(collection(db,"shops",sid,"cards"),where("rc","==",c.ref),limit(1)));if(!rs.empty){R=rs.docs[0].data();if(R.code===c.code)R=null}}catch(x){}}
   if(R){const pre=rN(R);R.rn=pre+1;e.rf={p:R.code,pre}}
   const b=writeBatch(db);b.set(cref(c.code),c);
   if(R)b.set(cref(R.code),R);
@@ -526,6 +540,7 @@ async function logs(){
 /* settings */
 function collect(){
   shop.name=$("sn").value.trim()||shop.name;
+  shop.em=$("semj").value.trim().slice(0,4)||"🌸";shop.cl=$("scl").value.trim();shop.cn=$("scn").value.trim();shop.gen=$("sgen").checked;shop.refOn=$("srf").checked;
   shop.items.forEach((it,i)=>{
     it.name=$("nm"+i).value.trim()||it.name;it.price=Math.max(0,parseFloat($("pr"+i).value)||0);
     it.n=Math.max(0,parseInt($("n"+i).value,10)||0);it.r=$("r"+i).value;
@@ -537,12 +552,13 @@ function collect(){
   });
 }
 async function saveShop(){
-  try{await setDoc(sref(),shop);$("ttl").textContent="🌸 "+shop.name;return true}
+  try{await setDoc(sref(),shop);$("ttl").textContent=E()+" "+shop.name;return true}
   catch(e){say("e5","ما تحفظش. تثبت من الإنترنت.",1);return false}
 }
 const opts=(sel,cur)=>shop.items.forEach(y=>{const o=el("option",null,y.name);o.value=y.id;if(y.id===cur)o.selected=true;sel.appendChild(o)});
 function settings(){
   $("sn").value=shop.name;
+  $("semj").value=shop.em||"🌸";$("scl").value=shop.cl||"";$("scn").value=shop.cn||"";$("sgen").checked=GEN();$("srf").checked=shop.refOn!==false;$("rfbox").hidden=!$("srf").checked;
   const h=$("st");h.textContent="";
   shop.items.forEach((it,i)=>{
     const r=el("div","g5"),a=el("input"),p=el("input"),n=el("input"),sel=el("select"),x=el("button",null,"✕");
@@ -559,16 +575,21 @@ function settings(){
     x.onclick=async()=>{collect();shop.refs.splice(i,1);await saveShop();settings()};
     [n,b,x].forEach(e=>r.appendChild(e));f.appendChild(r);
   });
-  catRows();poster();bgRows();
+  catRows();poster();bgRows();labels();
 }
+function labels(){
+  $("clh").textContent="لائحة "+CL();$("cnn").placeholder="اسم "+CN()+" جديد";$("cng").hidden=!GEN();
+}
+$("srf").onchange=()=>{$("rfbox").hidden=!$("srf").checked};
 function catRows(){
   const h=$("cl");h.textContent="";
-  if(!shop.cat.length)h.appendChild(el("div","hint","ما فماش عطور مازال. زيد الأولى تحت."));
+  if(!shop.cat.length)h.appendChild(el("div","hint","ما فماش "+CL()+" مازال. زيد الأولى تحت."));
   shop.cat.forEach((c,i)=>{
     const w=el("div"),r=el("div","g3"),a=el("input"),g=el("select"),x=el("button",null,"✕");
     a.id="pn"+i;a.value=c.name;g.id="pg"+i;
     [["m","رجالي"],["w","نسائي"]].forEach(o=>{const op=el("option",null,o[1]);op.value=o[0];if(o[0]===c.g)op.selected=true;g.appendChild(op)});
     x.onclick=async()=>{collect();shop.cat.splice(i,1);await saveShop();settings();pfOpts()};
+    g.hidden=!GEN();
     [a,g,x].forEach(e=>r.appendChild(e));w.appendChild(r);
     const dd=el("details");dd.appendChild(el("summary",null,"سعر خاص"+(spTxt(c)?" ✓":"")));
     const gr=el("div","sp2");
@@ -596,7 +617,7 @@ $("rfa").onclick=async()=>{
   collect();const it=shop.items;
   shop.refs.push({id:nid(),count:5,item:"*",r:it[0].id});await saveShop();settings();
 };
-$("sv").onclick=async()=>{collect();fix();if(await saveShop()){say("e5","✓ تحفظ");sizes();pfOpts();poster()}};
+$("sv").onclick=async()=>{collect();fix();if(await saveShop()){say("e5","✓ تحفظ");sizes();pfOpts();poster();labels()}};
 function poster(){
   const h=$("po");h.textContent="";
   const link=new URL("./",location.href).href+"?s="+sid;
@@ -682,12 +703,12 @@ $("rsf").onchange=async()=>{
 /* discount messages */
 const PM=[
   {k:"all",t:"تخفيض عام",d:20,
-    m:x=>"مرحبا {name} 🌸 عند "+shop.name+" تخفيض "+x+"% على العطورات لمدة محدودة. نستناوك!",
-    fr:x=>"Bonjour {name} 🌸 "+shop.name+" vous offre "+x+"% de réduction sur les parfums, pour une durée limitée. À bientôt !",
+    m:x=>"مرحبا {name} "+E()+" عند "+shop.name+" تخفيض "+x+"% على منتجاتنا لمدة محدودة. نستناوك!",
+    fr:x=>"Bonjour {name} "+E()+" "+shop.name+" vous offre "+x+"% de réduction sur nos produits, pour une durée limitée. À bientôt !",
     f:()=>true},
   {k:"lap",t:"حرفاء غابوا",d:15,
-    m:x=>"وحشتنا يا {name} 🌸 من مدة ما شفناكش في "+shop.name+". خذ تخفيض "+x+"% على شرايتك الجاية. نستناوك!",
-    fr:x=>"Vous nous manquez {name} 🌸 Cela fait un moment que nous ne vous avons pas vu chez "+shop.name+". Profitez de "+x+"% de réduction sur votre prochain achat. À bientôt !",
+    m:x=>"وحشتنا يا {name} "+E()+" من مدة ما شفناكش في "+shop.name+". خذ تخفيض "+x+"% على شرايتك الجاية. نستناوك!",
+    fr:x=>"Vous nous manquez {name} "+E()+" Cela fait un moment que nous ne vous avons pas vu chez "+shop.name+". Profitez de "+x+"% de réduction sur votre prochain achat. À bientôt !",
     f:c=>{const n=parseInt($("dy").value,10);return (c.last||c.t||0)<Date.now()-(isNaN(n)?30:n)*864e5}},
   {k:"bd",t:"عيد ميلاد هالأسبوع",d:25,
     m:x=>"عيد ميلاد سعيد يا {name} 🎂 "+shop.name+" يهديك تخفيض "+x+"% هالأسبوع. كل عام وانت بخير!",

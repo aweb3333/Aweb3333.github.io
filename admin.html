@@ -51,6 +51,8 @@ a.btn{display:block;text-align:center;text-decoration:none}
   <div class="box">
     <h3>محل جديد</h3>
     <label>اسم المحل</label><input id="nn" maxlength="40">
+    <label>نوع النشاط</label>
+    <select id="nt"><option value="perfume">عطور</option><option value="cafe">مقهى</option><option value="games">صالة ألعاب</option><option value="barber">حلاقة</option><option value="gym">صالة رياضة</option><option value="other">نشاط آخر</option></select>
     <label>نمرة واتساب صاحب المحل (اختياري، 8 أرقام)</label><input id="nph" inputmode="numeric" maxlength="8">
     <button class="btn" id="nb">اعمل المحل</button>
     <div class="msg" id="e1"></div>
@@ -83,10 +85,34 @@ const hex=s=>Array.from(new TextEncoder().encode(s),b=>b.toString(16).padStart(2
 const base=()=>new URL("./",location.href).href;
 const actLink=(e,p)=>base()+"owner.html#k="+hex(e+":"+p);
 
-function defShop(name){
-  return {name,t:Date.now(),
-    items:[{id:"i30",name:"30 مل",price:35,n:0,r:"i30"},{id:"i50",name:"50 مل",price:55,n:5,r:"i30"},{id:"i100",name:"100 مل",price:100,n:3,r:"i50"}],
-    refs:[{id:"r1",count:5,item:"*",r:"i30"},{id:"r2",count:7,item:"*",r:"i50"},{id:"r3",count:10,item:"*",r:"i100"}],cat:[]};
+const I=(id,name,price,n,r)=>({id,name,price,n,r});
+const R=(id,count,r)=>({id,count,item:"*",r});
+const TL={perfume:"عطور",cafe:"مقهى",games:"صالة ألعاب",barber:"حلاقة",gym:"صالة رياضة",other:"نشاط آخر"};
+// الأسعار والمكافآت أمثلة: صاحب المحل يبدلها كلها من الإعدادات
+const TYPES={
+  perfume:{em:"🌸",cl:"العطور",cn:"عطر",gen:true,
+    items:[I("i30","30 مل",35,0,"i30"),I("i50","50 مل",55,5,"i30"),I("i100","100 مل",100,3,"i50")],
+    refs:[R("r1",5,"i30"),R("r2",7,"i50"),R("r3",10,"i100")]},
+  cafe:{em:"☕",cl:"المشروبات",cn:"مشروب",gen:false,
+    items:[I("i1","قهوة",2,10,"i1"),I("i2","عصير",5,8,"i2")],
+    refs:[R("r1",3,"i1"),R("r2",6,"i2")]},
+  games:{em:"🎮",cl:"الألعاب",cn:"لعبة",gen:false,
+    items:[I("i1","ساعة لعب",5,10,"i1"),I("i2","ساعتين",9,6,"i2")],
+    refs:[R("r1",3,"i1"),R("r2",6,"i2")]},
+  barber:{em:"💈",cl:"الخدمات",cn:"خدمة",gen:false,
+    items:[I("i1","حلاقة",12,8,"i1"),I("i2","حلاقة + لحية",18,8,"i2")],
+    refs:[R("r1",2,"i1"),R("r2",4,"i2")]},
+  gym:{em:"🏋️",cl:"الباقات",cn:"باقة",gen:false,
+    items:[I("i1","حصة",10,10,"i1"),I("i2","اشتراك شهري",60,6,"i2")],
+    refs:[R("r1",2,"i1"),R("r2",4,"i2")]},
+  other:{em:"⭐",cl:"القائمة",cn:"عنصر",gen:false,
+    items:[I("i1","المنتج",10,10,"i1")],
+    refs:[R("r1",3,"i1")]}
+};
+function defShop(name,type){
+  const T=TYPES[type]||TYPES.other;
+  return {name,t:Date.now(),type:TYPES[type]?type:"other",em:T.em,cl:T.cl,cn:T.cn,gen:T.gen,refOn:true,
+    items:T.items.map(x=>({...x})),refs:T.refs.map(x=>({...x})),cat:[]};
 }
 
 /* login */
@@ -128,7 +154,7 @@ $("nb").onclick=async()=>{
   try{
     const sid=(await createUserWithEmailAndPassword(auth2,email,pw)).user.uid;
     await signOut(auth2);
-    await setDoc(doc(db,"shops",sid),defShop(name));
+    await setDoc(doc(db,"shops",sid),defShop(name,$("nt").value));
     await setDoc(doc(db,"admin_private",sid),{email,pw,name,ph,t:Date.now()});
     say("e1","✓ تعمل المحل");$("nn").value="";$("nph").value="";
     showRes(name,ph,email,pw);list();
@@ -161,7 +187,7 @@ async function list(){
     rows.forEach(s=>{
       const w=el("div","pf"),on=!!s.owner;
       w.appendChild(el("b",null,s.name));
-      w.appendChild(el("div","hint",(s.active===false?"⏸ موقوف":on?"✓ مفعّل":"⏳ ما تفعّلش بعد")+" · "+dt(s.t)));
+      w.appendChild(el("div","hint",(TL[s.type]?TL[s.type]+" · ":"")+(s.active===false?"⏸ موقوف":on?"✓ مفعّل":"⏳ ما تفعّلش بعد")+" · "+dt(s.t)));
       const lk=el("button","btn alt","🔗 نسخ رابط الحرفاء");
       lk.onclick=async()=>{const u=base()+"?s="+s.id;try{await navigator.clipboard.writeText(u);lk.textContent="✓ تنسخ"}catch(x){window.prompt("الرابط:",u)}};
       if(on){
