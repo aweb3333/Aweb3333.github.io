@@ -43,7 +43,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .err{color:#c0392b}
 .hint{font-size:13px;color:var(--mute);text-align:center;margin-top:8px}
 body.hasbg h1,body.hasbg #vcard>.hint{background:var(--card);border-radius:12px;padding:6px 10px}
-body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg,none) center/cover no-repeat;opacity:var(--bgo,1)}
+body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg,none) center/cover no-repeat}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
 .tabs button{flex:1;padding:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;cursor:pointer}
 .tabs button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
@@ -52,6 +52,25 @@ body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(-
 .pp{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .pp span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px}
 .pp span.sp{border-color:var(--gold);color:var(--gold);font-weight:700}
+
+/* زينة اللافتات */
+.box,.card{position:relative}
+.box::after,.card::after{pointer-events:none}
+body[data-frame="double"] .box::after,body[data-frame="double"] .card::after{content:"";position:absolute;inset:4px;border:1px solid var(--gold);border-radius:12px;opacity:.75}
+body[data-frame="double"] .box,body[data-frame="double"] .card{border:1.5px solid var(--gold)}
+body[data-frame="corners"] .box::after,body[data-frame="corners"] .card::after{content:"";position:absolute;inset:5px;background:linear-gradient(var(--gold),var(--gold)) left top/22px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) left top/2px 22px no-repeat,linear-gradient(var(--gold),var(--gold)) left bottom/22px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) left bottom/2px 22px no-repeat,linear-gradient(var(--gold),var(--gold)) right top/22px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) right top/2px 22px no-repeat,linear-gradient(var(--gold),var(--gold)) right bottom/22px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) right bottom/2px 22px no-repeat}
+body[data-frame="sides"] .box::after,body[data-frame="sides"] .card::after{content:"";position:absolute;top:18px;bottom:18px;left:0;right:0;border-left:4px solid var(--gold);border-right:4px solid var(--gold)}
+body[data-frame="diamond"] .box::before,body[data-frame="diamond"] .card::before,body[data-frame="diamond"] .box::after,body[data-frame="diamond"] .card::after{content:"◆";position:absolute;top:50%;transform:translateY(-50%);color:var(--gold);font-size:14px;line-height:1;pointer-events:none}
+body[data-frame="diamond"] .box::before,body[data-frame="diamond"] .card::before{left:-7px}
+body[data-frame="diamond"] .box::after,body[data-frame="diamond"] .card::after{right:-7px}
+body[data-frame="diamond"] .box,body[data-frame="diamond"] .card{border-color:var(--gold)}
+body[data-frame="floral"] .box::before,body[data-frame="floral"] .card::before,body[data-frame="floral"] .box::after,body[data-frame="floral"] .card::after{content:"";position:absolute;width:38px;height:38px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23c99a45' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M3 37V16C3 8 8 3 16 3h21M3 24c6 0 9-4 9-9M24 3c0 6-4 9-9 9'/%3E%3Cg fill='%23c99a45' stroke='none'%3E%3Ccircle cx='11' cy='11' r='3'/%3E%3Ccircle cx='12' cy='19' r='1.5'/%3E%3Ccircle cx='19' cy='12' r='1.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+body[data-frame="floral"] .box::before,body[data-frame="floral"] .card::before{top:2px;left:2px}
+body[data-frame="floral"] .box::after,body[data-frame="floral"] .card::after{bottom:2px;right:2px;transform:rotate(180deg)}
+body[data-frame="glow"] .box,body[data-frame="glow"] .card{border-color:var(--gold);box-shadow:0 0 14px rgba(216,167,82,.55)}
+@supports (background:color-mix(in srgb,red 50%,transparent)){
+.box{background:color-mix(in srgb,var(--card) var(--boxo,100%),transparent)}
+.card{background:linear-gradient(135deg,color-mix(in srgb,#3a2a18 var(--boxo,100%),transparent),color-mix(in srgb,#8a6325 var(--boxo,100%),transparent))}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -83,7 +102,6 @@ body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(-
 </div>
 
 <div id="mine" hidden>
-  <div class="tabs"><button id="tc" class="on" data-i="tab_card"></button><button id="tp" data-i="tab_perf"></button></div>
   <div id="vcard">
   <div class="card">
     <div class="shop" id="ms"></div><div class="nm" id="mn"></div>
@@ -94,7 +112,6 @@ body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(-
   <p class="hint" data-i="hint_show"></p>
   <button class="btn alt" id="out" data-i="b_out"></button>
   </div>
-  <div id="vperf" hidden></div>
 </div>
 </main>
 <script type="module">
@@ -140,12 +157,15 @@ const t=k=>I[LG][k];
 const say=(id,k)=>{$(id).textContent=k?t(k):""};
 
 const BG={p1:"linear-gradient(160deg,#c9a45c,#7a5a1e)",p2:"linear-gradient(160deg,#e8b4c8,#9d5c7a)",p3:"linear-gradient(160deg,#2c3e66,#0f1a33)",p4:"linear-gradient(160deg,#6aa58a,#24493a)",p5:"linear-gradient(160deg,#8d6bb8,#3b2457)",p6:"#e9e6e1"};
+function applyLook(){
+  document.documentElement.style.setProperty("--boxo",((shop&&shop.bo)||100)+"%");
+  document.body.dataset.frame=(shop&&shop.frame)||"none";
+}
 function applyBg(b){
   const r=document.documentElement.style;
   if(!b){document.body.classList.remove("hasbg");r.setProperty("--bgimg","none");return}
   document.body.classList.add("hasbg");
   r.setProperty("--bgimg",b.t==="img"?'url("'+b.v+'")':(BG[b.v]||"none"));
-  r.setProperty("--bgo",String(b.o==null?1:b.o));
 }
 let sid=new URLSearchParams(location.search).get("s"),shop=null,card=null,unsub=null;
 try{if(sid)localStorage.setItem("fid_s",sid);else sid=localStorage.getItem("fid_s")}catch(e){}
@@ -181,7 +201,7 @@ $("lfr").onclick=()=>{LG="fr";try{localStorage.setItem("fid_lang","fr")}catch(e)
 function draw(){
   drawAnn();drawRef();
   if(!shop||!card)return;
-  const A=t("arrow"),cu=t("cur"),cat=shop.cat||[];
+  const A=t("arrow"),cu=t("cur");
   $("ms").textContent=shop.name||t("shop");$("mn").textContent=card.name;$("mc").textContent=card.code;
   try{const q=qrcode(0,"M");q.addData("FID:"+card.code);q.make();$("qr").innerHTML=q.createSvgTag(4,0)}catch(e){$("qr").textContent=card.code}
   $("mr").textContent=(refOnC()&&card.rc)?t("mr")+" "+card.rc:"";
@@ -214,37 +234,6 @@ function draw(){
     pg.appendChild(el("h4",null,t("h_hist")));
     card.hist.forEach(h=>pg.appendChild(el("div",null,dt(h.t)+" · "+h.nm+(h.r!=null?" 🎁":""))));
   }
-  drawPerf();
-}
-
-let TAB=1;
-function mtab(n){
-  TAB=n;$("vcard").hidden=n!==1;$("vperf").hidden=n!==2;
-  $("tc").className=n===1?"on":"";$("tp").className=n===2?"on":"";
-}
-$("tc").onclick=()=>mtab(1);$("tp").onclick=()=>mtab(2);
-function drawPerf(){
-  const h=$("vperf");h.textContent="";const cat=shop.cat||[];
-  $("tp").hidden=!cat.length;if(cat.length&&shop.cl)$("tp").textContent=shop.cl;
-  if(!cat.length){h.appendChild(el("div","hint",t("perf_empty")));if(TAB===2)mtab(1);return}
-  let anySp=false;
-  (shop.gen===false?[["*",shop.cl||t("tab_perf")]]:[["m",t("men")],["w",t("women")]]).forEach(g=>{
-    const l=g[0]==="*"?cat:cat.filter(c=>c.g===g[0]);if(!l.length)return;
-    const box=el("div","box");box.appendChild(el("h3",null,g[1]));
-    l.forEach(c=>{
-      const w=el("div","pf"),has=shop.items.some(it=>c.sp&&c.sp[it.id]>0);
-      if(has)anySp=true;
-      w.appendChild(el("b",null,c.name+(has?" ⭐":"")));
-      const pr=el("div","pp");
-      shop.items.forEach(it=>{
-        const sp=c.sp&&c.sp[it.id]>0;
-        pr.appendChild(el("span",sp?"sp":null,it.name+" · "+(sp?c.sp[it.id]:it.price)+" "+t("cur")));
-      });
-      w.appendChild(pr);box.appendChild(w);
-    });
-    h.appendChild(box);
-  });
-  if(anySp)h.appendChild(el("div","hint","⭐ = "+t("special_note")));
 }
 
 function watch(code){
@@ -261,8 +250,8 @@ async function start(){
   try{
     const s=await getDoc(doc(db,"shops",sid));
     if(!s.exists()){$("nos").hidden=false;return}
-    shop=s.data();$("ttl").textContent=(shop.em||"🌸")+" "+shop.name;applyBg(shop.bg);
-    onSnapshot(doc(db,"shops",sid),d=>{if(d.exists()){shop=d.data();applyBg(shop.bg);draw()}});
+    shop=s.data();$("ttl").textContent=(shop.em||"🌸")+" "+shop.name;applyBg(shop.bg);applyLook();
+    onSnapshot(doc(db,"shops",sid),d=>{if(d.exists()){shop=d.data();applyBg(shop.bg);applyLook();draw()}});
     let code=null;try{code=localStorage.getItem(CK())}catch(e){}
     if(code)watch(code);else $("reg").hidden=false;
   }catch(e){$("nos").hidden=false}

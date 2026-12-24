@@ -48,15 +48,13 @@ video{width:100%;border-radius:12px;margin-top:10px}
 .sw button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .sw button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 body.hasbg h1,body.login h1,body.hasbg #panel>.row{background:var(--card);border-radius:12px;padding:6px 10px}
-body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg,none) center/cover no-repeat;opacity:var(--bgo,1)}
+body.hasbg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg,none) center/cover no-repeat}
 body.login{background:url(login-bg.jpg) center/cover fixed no-repeat}
 body.login .box{background:rgba(255,255,255,.88)}
 @media (prefers-color-scheme:dark){body.login .box{background:rgba(34,28,23,.88)}}
 textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink);min-height:80px}
 a.btn{display:block;text-align:center;text-decoration:none}
 .row a{color:var(--gold);text-decoration:none;font-weight:600;margin-inline-start:8px}
-.emo{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.emo button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:3px 8px;font-size:18px;cursor:pointer}
 .g3{display:grid;grid-template-columns:1.4fr 1fr auto;gap:4px;align-items:center;margin-bottom:4px}
 .g3 input,.g3 select{padding:6px;font-size:13px}
 .g3 button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:4px 9px;font:inherit;font-size:13px;cursor:pointer}
@@ -68,6 +66,28 @@ summary{cursor:pointer;color:var(--mute)}
 .kp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .kp div{background:var(--bg);border-radius:12px;padding:10px;text-align:center;font-size:13px}
 .kp b{display:block;font-size:20px;color:var(--gold)}
+
+/* زينة اللافتات */
+.box{position:relative}
+.box::after{pointer-events:none}
+body[data-frame="double"] .box::after{content:"";position:absolute;inset:4px;border:1px solid var(--gold);border-radius:12px;opacity:.75}
+body[data-frame="double"] .box{border:1.5px solid var(--gold)}
+body[data-frame="corners"] .box::after{content:"";position:absolute;inset:5px;background:linear-gradient(var(--gold),var(--gold)) left top/22px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) left top/2px 22px no-repeat,linear-gradient(var(--gold),var(--gold)) left bottom/22px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) left bottom/2px 22px no-repeat,linear-gradient(var(--gold),var(--gold)) right top/22px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) right top/2px 22px no-repeat,linear-gradient(var(--gold),var(--gold)) right bottom/22px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) right bottom/2px 22px no-repeat}
+body[data-frame="sides"] .box::after{content:"";position:absolute;top:18px;bottom:18px;left:0;right:0;border-left:4px solid var(--gold);border-right:4px solid var(--gold)}
+body[data-frame="diamond"] .box::before,body[data-frame="diamond"] .box::after{content:"◆";position:absolute;top:50%;transform:translateY(-50%);color:var(--gold);font-size:14px;line-height:1;pointer-events:none}
+body[data-frame="diamond"] .box::before{left:-7px}
+body[data-frame="diamond"] .box::after{right:-7px}
+body[data-frame="diamond"] .box{border-color:var(--gold)}
+body[data-frame="floral"] .box::before,body[data-frame="floral"] .box::after{content:"";position:absolute;width:38px;height:38px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23c99a45' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M3 37V16C3 8 8 3 16 3h21M3 24c6 0 9-4 9-9M24 3c0 6-4 9-9 9'/%3E%3Cg fill='%23c99a45' stroke='none'%3E%3Ccircle cx='11' cy='11' r='3'/%3E%3Ccircle cx='12' cy='19' r='1.5'/%3E%3Ccircle cx='19' cy='12' r='1.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+body[data-frame="floral"] .box::before{top:2px;left:2px}
+body[data-frame="floral"] .box::after{bottom:2px;right:2px;transform:rotate(180deg)}
+body[data-frame="glow"] .box{border-color:var(--gold);box-shadow:0 0 14px rgba(216,167,82,.55)}
+@supports (background:color-mix(in srgb,red 50%,transparent)){.box{background:color-mix(in srgb,var(--card) var(--boxo,100%),transparent)}}
+input[type=checkbox]{width:18px;height:18px;flex:none;margin:0}
+label.ck{display:flex;align-items:center;gap:8px}
+.frm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.frm button{padding:10px 2px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font:inherit;font-size:13px;cursor:pointer}
+.frm button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -109,7 +129,6 @@ summary{cursor:pointer;color:var(--mute)}
       <button class="btn alt" id="sc">📷 سكاني QR</button>
       <video id="vd" hidden playsinline muted></video>
       <div id="ci" class="hint"></div>
-      <label id="pfl">العطر (اختياري)</label><select id="pfs"></select>
       <div id="sb" class="sz"></div>
       <div id="pq"></div>
       <div class="msg" id="e3"></div>
@@ -124,17 +143,13 @@ summary{cursor:pointer;color:var(--mute)}
     <div class="box">
       <label>اسم المحل</label><input id="sn" maxlength="40">
       <label>إيموجي العنوان</label><input id="semj" maxlength="4">
-      <label>اسم القائمة التفصيلية (مثال: العطور، المشروبات، الخدمات)</label><input id="scl" maxlength="30">
-      <label>اسم العنصر الواحد (مثال: عطر، مشروب، خدمة)</label><input id="scn" maxlength="20">
-      <label><input type="checkbox" id="sgen"> تقسيم القائمة إلى رجالي / نسائي</label>
       <h3>المنتجات والمكافآت</h3>
       <div class="g5"><span>المنتج</span><span>السعر د.ت</span><span>عدد</span><span>المكافأة</span><span></span></div>
       <div id="st"></div>
-      <datalist id="rwl"></datalist>
       <div class="g5"><input id="an" placeholder="منتج جديد (مثال: بخور)"><input id="ap" type="number" placeholder="سعر"><span></span><span></span><button id="ab">زيد</button></div>
-      <p class="hint">«عدد» = كم مرة يشري الحريف هذا المنتج باش يربح المكافأة. 0 = بلا مكافأة. المكافأة: اختار منتج من القايمة (يتحسب مجاني)، ولا اكتب أي مكافأة أخرى بنفسك (مثال: خصم 5 دينار، حصة مجانا، قهوة مجانا).</p>
+      <p class="hint">«عدد» = كم مرة يشري الحريف هذا المنتج باش يربح المكافأة. 0 = بلا مكافأة. المكافأة: اكتب اسم منتج من منتجاتك كيما هو (يتحسب مجاني)، ولا اكتب أي مكافأة أخرى بنفسك (مثال: خصم 5 دينار، حصة مجانا، قهوة مجانا).</p>
       <h3>الإحالة (مستويات الهدايا)</h3>
-      <label><input type="checkbox" id="srf"> تفعيل الإحالة (الحريف يجيب أصحابو ويربح هدايا)</label>
+      <label class="ck"><input type="checkbox" id="srf"> تفعيل الإحالة (الحريف يجيب أصحابو ويربح هدايا)</label>
       <div id="rfbox">
       <div class="g3"><span>عدد الأصدقاء</span><span>الهدية</span><span></span></div>
       <div id="rfl"></div>
@@ -144,22 +159,19 @@ summary{cursor:pointer;color:var(--mute)}
       <button class="btn" id="sv">حفظ</button>
       <div class="msg" id="e5"></div>
     </div>
-    <div class="box"><h3 id="clh">لائحة العطور</h3>
-      <p class="hint" style="margin-top:0">كل العناصر بنفس الأسعار (فوق). تنجم تحط سعر خاص لعنصر معين.</p>
-      <div id="cl"></div>
-      <div class="g3"><input id="cnn" placeholder="اسم جديد" maxlength="40"><select id="cng"><option value="m">رجالي</option><option value="w">نسائي</option></select><button id="cna">زيد</button></div>
-      <button class="btn" id="sv2">حفظ</button>
-      <div class="msg" id="e9"></div></div>
     <div class="box"><h3>ملصق المحل</h3>
       <p class="hint" style="margin-top:0">علقو في الحانوت. الحريف يسكانيه ويحل صفحة التسجيل.</p><div id="po"></div></div>
     <div class="box"><h3>خلفية الشاشة</h3>
       <p class="hint" style="margin-top:0">تظهر في لوحتك وفي صفحة الكارت متاع حرفائك.</p>
       <div id="bgp" class="sw"></div>
-      <label>شفافية الخلفية (<span id="bgov">100</span>%)</label>
-      <input type="range" id="bgo" min="10" max="100" step="5" value="100">
-      <input type="file" id="bgf" accept="image/*" hidden>
+            <input type="file" id="bgf" accept="image/*" hidden>
       <button class="btn alt" id="bgb">🖼️ اختار صورة من التليفون</button>
       <button class="btn alt" id="bgx">رجّع الخلفية العادية</button>
+      <h3>اللافتات</h3>
+      <label>وضوح اللافتات (<span id="bov">100</span>%) — كل ما تنقص تبان الصورة من وراهم</label>
+      <input type="range" id="bo" min="30" max="100" step="5" value="100">
+      <label>زينة اللافتات</label>
+      <div id="frm" class="frm"></div>
       <div class="msg" id="e10"></div></div>
     <div class="box"><h3>نسخة احتياطية</h3>
       <p class="hint" style="margin-top:0">حمّل نسخة من حرفائك وعملياتك وإعداداتك. اعملها مرة في الأسبوع واحفظها في مكان آمن (Google Drive مثلا).</p>
@@ -219,7 +231,7 @@ summary{cursor:pointer;color:var(--mute)}
       <div class="msg" id="e17"></div>
     </div>
     <div class="box">
-      <label><input type="checkbox" id="ovf" checked style="width:auto"> ابعث للنمر المؤكدة برك</label>
+      <label class="ck"><input type="checkbox" id="ovf" checked> ابعث للنمر المؤكدة برك</label>
       <div class="hint" id="vfc"></div>
       <label>طريقة الإرسال</label>
       <select id="pch"><option value="sms">SMS (رسالة عادية، توصل لأي تليفون)</option><option value="wa">واتساب</option></select>
@@ -256,9 +268,6 @@ const rt=id=>isCw(id)?"🎁 "+id.slice(2):"🎁 "+(item(id)?item(id).name:"هد�
 const rwTxt=r=>isCw(r)?r.slice(2):(item(r)?item(r).name:"");
 const rwVal=(s,fb)=>{s=(s||"").trim();if(!s)return fb;const m=shop.items.find(y=>y.name===s);return m?m.id:"c:"+s.slice(0,40)};
 const E=()=>shop.em||"🌸";
-const CL=()=>shop.cl||(shop.type?"القائمة":"العطور");
-const CN=()=>shop.cn||(shop.type?"عنصر":"عطر");
-const GEN=()=>shop.gen!==false;
 const refOn=()=>shop.refOn!==false&&!!(shop.refs&&shop.refs.length);
 // عدد الأصدقاء الي جابهم الحريف (للبطاقات القديمة: نحسبو من العدادات القديمة)
 const rN=c=>c.rn!=null?c.rn:Math.max(0,...Object.values(c.rp||{}).map(a=>a.length));
@@ -285,7 +294,7 @@ const aerr=e=>say("e2",errs[e.code]||"صار مشكل. عاود مرة أخرى"
 $("lb").onclick=()=>signInWithEmailAndPassword(auth,$("re").value.trim(),$("rw").value).catch(aerr);
 $("lo").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
-  if(!u){uid=null;sid=null;shop=null;applyBg(null);document.body.classList.add("login");$("setup").hidden=true;$("auth").hidden=false;$("panel").hidden=true;return}
+  if(!u){uid=null;sid=null;shop=null;applyBg(null);applyLook();document.body.classList.add("login");$("setup").hidden=true;$("auth").hidden=false;$("panel").hidden=true;return}
   uid=u.uid;
   try{
     let s=await getDoc(doc(db,"shops",uid));
@@ -308,7 +317,7 @@ onAuthStateChanged(auth,async u=>{
   if(!shop.owner){$("auth").hidden=true;$("panel").hidden=true;$("setup").hidden=false;return}
   $("setup").hidden=true;
   $("auth").hidden=true;$("panel").hidden=false;$("who").textContent="لوحة صاحب المحل";applyBg(shop.bg);document.body.classList.remove("login");
-  $("ttl").textContent=E()+" "+shop.name;sub(1);settings();sizes();pfOpts();customers();
+  $("ttl").textContent=E()+" "+shop.name;sub(1);settings();sizes();customers();
   if(SUPPORT){$("spb").hidden=false;$("spa").href="https://wa.me/"+SUPPORT+"?text="+encodeURIComponent("مرحبا، عندي مشكل في كارت الفيديلتي. المحل: "+shop.name)}
 });
 
@@ -369,27 +378,10 @@ async function findCard(){
   if(v.length!==6)return null;
   const r=await getDoc(cref(v));return r.exists()?r.data():null;
 }
-function spTxt(c){return shop.items.filter(it=>c.sp&&c.sp[it.id]>0).map(it=>it.name+" "+c.sp[it.id]+" د").join(" · ")}
-function pprice(c,it){return c&&c.sp&&c.sp[it.id]>0?c.sp[it.id]:it.price}
-function curPf(){const v=$("pfs").value;return shop.cat.find(c=>c.id===v)||null}
-function pfOpts(){
-  const sel=$("pfs"),cu=sel.value;sel.textContent="";
-  $("pfl").textContent=CN()+" (اختياري)";$("pfl").hidden=sel.hidden=!shop.cat.length;
-  const o0=el("option",null,"— بلا "+CN()+" محدد —");o0.value="";sel.appendChild(o0);
-  if(!GEN())shop.cat.forEach(c=>{const o=el("option",null,c.name+(spTxt(c)?" ⭐":""));o.value=c.id;sel.appendChild(o)});
-  else [["m","رجالي"],["w","نسائي"]].forEach(g=>{
-    const l=shop.cat.filter(c=>c.g===g[0]);if(!l.length)return;
-    const og=el("optgroup");og.label=g[1];
-    l.forEach(c=>{const o=el("option",null,c.name+(spTxt(c)?" ⭐":""));o.value=c.id;og.appendChild(o)});
-    sel.appendChild(og);
-  });
-  sel.value=cu;if(sel.value!==cu)sel.value="";
-}
 function sizes(){
-  const h=$("sb");h.textContent="";const c=curPf();
-  shop.items.forEach(it=>{const b=el("button",null,it.name+" · "+pprice(c,it)+" د");b.disabled=busy;b.onclick=()=>sell(it.id);h.appendChild(b)});
+  const h=$("sb");h.textContent="";
+  shop.items.forEach(it=>{const b=el("button",null,it.name+" · "+it.price+" د");b.disabled=busy;b.onclick=()=>sell(it.id);h.appendChild(b)});
 }
-$("pfs").onchange=sizes;
 async function info(){
   const pq=$("pq");pq.textContent="";
   try{cur=await findCard()}catch(e){cur=null}
@@ -460,10 +452,10 @@ async function sell(id){
 }
 async function doSell(id){
   const c=await findCard();if(!c){say("e3","ما لقيناش الحريف",1);return}
-  const it0=item(id),pf0=curPf();
-  if(!confirm("متأكد من البيع؟\n\nالحريف: "+c.name+"\nالمنتج: "+it0.name+(pf0?" «"+pf0.name+"»":"")+"\nالسعر: "+pprice(pf0,it0)+" د"))return;
-  const it=item(id),t=Date.now(),st=stamp(c,id),pf=curPf();
-  const e={id:nid(),t,k:"sale",p:c.code,cn:c.name,i:id,nm:it.name,pr:pprice(pf,it),pf:pf?pf.name:"",n:st.n,s:st.s,r:st.r,u:0,pl:c.last||0,ra:[]};
+  const it0=item(id);
+  if(!confirm("متأكد من البيع؟\n\nالحريف: "+c.name+"\nالمنتج: "+it0.name+"\nالسعر: "+it0.price+" د"))return;
+  const it=item(id),t=Date.now(),st=stamp(c,id);
+  const e={id:nid(),t,k:"sale",p:c.code,cn:c.name,i:id,nm:it.name,pr:it.price,n:st.n,s:st.s,r:st.r,u:0,pl:c.last||0,ra:[]};
   const first=(c.buys||0)===0;
   c.buys=(c.buys||0)+1;c.last=t;
   c.hist=[{id:e.id,t,nm:it.name,r:st.r},...(c.hist||[])].slice(0,5);
@@ -478,7 +470,6 @@ async function doSell(id){
   let m="✓ "+it.name+" لـ "+c.name+(st.s&&st.r==null?" ("+(c.st[id]||0)+"/"+it.n+")":"");
   if(st.r!=null)m="🎁 "+c.name+" ربح "+rt(st.r);
   if(R){m+=" · 🤝 "+R.name+" ("+R.rn+" أصدقاء)";const tr=shop.refs.find(x=>x.count===R.rn);if(tr)m+=" 🎉 تنجم توا يهز "+rt(tr.r)}
-  $("pfs").value="";sizes();
   await commit(b,m);
 }
 async function customers(){
@@ -544,16 +535,12 @@ async function logs(){
 /* settings */
 function collect(){
   shop.name=$("sn").value.trim()||shop.name;
-  shop.em=$("semj").value.trim().slice(0,4)||"🌸";shop.cl=$("scl").value.trim();shop.cn=$("scn").value.trim();shop.gen=$("sgen").checked;shop.refOn=$("srf").checked;
+  shop.em=$("semj").value.trim().slice(0,4)||"🌸";shop.refOn=$("srf").checked;
   shop.items.forEach((it,i)=>{
     it.name=$("nm"+i).value.trim()||it.name;it.price=Math.max(0,parseFloat($("pr"+i).value)||0);
     it.n=Math.max(0,parseInt($("n"+i).value,10)||0);it.r=rwVal($("r"+i).value,it.r);
   });
   shop.refs.forEach((R,i)=>{R.count=Math.max(1,parseInt($("rc"+i).value,10)||1);R.item="*";R.r=rwVal($("rr"+i).value,R.r)});
-  shop.cat.forEach((c,i)=>{
-    c.name=$("pn"+i).value.trim()||c.name;c.g=$("pg"+i).value;c.sp={};
-    shop.items.forEach((it,j)=>{const v=parseFloat($("ps"+i+"_"+j).value);if(v>0)c.sp[it.id]=v});
-  });
 }
 async function saveShop(){
   try{await setDoc(sref(),shop);$("ttl").textContent=E()+" "+shop.name;return true}
@@ -562,54 +549,24 @@ async function saveShop(){
 const opts=(sel,cur)=>shop.items.forEach(y=>{const o=el("option",null,y.name);o.value=y.id;if(y.id===cur)o.selected=true;sel.appendChild(o)});
 function settings(){
   $("sn").value=shop.name;
-  $("semj").value=shop.em||"🌸";$("scl").value=shop.cl||"";$("scn").value=shop.cn||"";$("sgen").checked=GEN();$("srf").checked=shop.refOn!==false;$("rfbox").hidden=!$("srf").checked;
-  const dl=$("rwl");dl.textContent="";shop.items.forEach(y=>{const op=el("option");op.value=y.name;dl.appendChild(op)});
+  $("semj").value=shop.em||"🌸";$("srf").checked=shop.refOn!==false;$("rfbox").hidden=!$("srf").checked;
   const h=$("st");h.textContent="";
   shop.items.forEach((it,i)=>{
     const r=el("div","g5"),a=el("input"),p=el("input"),n=el("input"),sel=el("input"),x=el("button",null,"✕");
-    a.id="nm"+i;a.value=it.name;p.id="pr"+i;p.type="number";p.value=it.price;n.id="n"+i;n.type="number";n.value=it.n;sel.id="r"+i;sel.setAttribute("list","rwl");sel.placeholder="مكافأة";sel.value=rwTxt(it.r);
+    a.id="nm"+i;a.value=it.name;p.id="pr"+i;p.type="number";p.value=it.price;n.id="n"+i;n.type="number";n.value=it.n;sel.id="r"+i;sel.placeholder="مكافأة";sel.value=rwTxt(it.r);
     x.onclick=async()=>{if(shop.items.length<2)return;collect();shop.items.splice(i,1);fix();await saveShop();settings();sizes()};
     [a,p,n,sel,x].forEach(e=>r.appendChild(e));h.appendChild(r);
   });
   const f=$("rfl");f.textContent="";
   shop.refs.forEach((R,i)=>{
     const r=el("div","g3"),n=el("input"),b=el("input"),x=el("button",null,"✕");
-    n.id="rc"+i;n.type="number";n.value=R.count;b.id="rr"+i;b.setAttribute("list","rwl");b.placeholder="الهدية";b.value=rwTxt(R.r);
+    n.id="rc"+i;n.type="number";n.value=R.count;b.id="rr"+i;b.placeholder="الهدية";b.value=rwTxt(R.r);
     x.onclick=async()=>{collect();shop.refs.splice(i,1);await saveShop();settings()};
     [n,b,x].forEach(e=>r.appendChild(e));f.appendChild(r);
   });
-  catRows();poster();bgRows();labels();
-}
-function labels(){
-  $("clh").textContent="لائحة "+CL();$("cnn").placeholder="اسم "+CN()+" جديد";$("cng").hidden=!GEN();
+  poster();bgRows();lookRows();
 }
 $("srf").onchange=()=>{$("rfbox").hidden=!$("srf").checked};
-function catRows(){
-  const h=$("cl");h.textContent="";
-  if(!shop.cat.length)h.appendChild(el("div","hint","ما فماش "+CL()+" مازال. زيد الأولى تحت."));
-  shop.cat.forEach((c,i)=>{
-    const w=el("div"),r=el("div","g3"),a=el("input"),g=el("select"),x=el("button",null,"✕");
-    a.id="pn"+i;a.value=c.name;g.id="pg"+i;
-    [["m","رجالي"],["w","نسائي"]].forEach(o=>{const op=el("option",null,o[1]);op.value=o[0];if(o[0]===c.g)op.selected=true;g.appendChild(op)});
-    x.onclick=async()=>{collect();shop.cat.splice(i,1);await saveShop();settings();pfOpts()};
-    g.hidden=!GEN();
-    [a,g,x].forEach(e=>r.appendChild(e));w.appendChild(r);
-    const dd=el("details");dd.appendChild(el("summary",null,"سعر خاص"+(spTxt(c)?" ✓":"")));
-    const gr=el("div","sp2");
-    shop.items.forEach((it,j)=>{
-      const cell=el("div"),inp=el("input");cell.appendChild(el("span",null,it.name+" (عادي "+it.price+")"));
-      inp.id="ps"+i+"_"+j;inp.type="number";inp.placeholder="عادي";inp.value=(c.sp&&c.sp[it.id])||"";
-      cell.appendChild(inp);gr.appendChild(cell);
-    });
-    dd.appendChild(gr);w.appendChild(dd);h.appendChild(w);
-  });
-}
-$("cna").onclick=async()=>{
-  const n=$("cnn").value.trim();if(!n)return;
-  collect();shop.cat.push({id:nid(),name:n,g:$("cng").value,sp:{}});$("cnn").value="";
-  await saveShop();settings();pfOpts();
-};
-$("sv2").onclick=async()=>{collect();if(await saveShop()){say("e9","✓ تحفظ");sizes();pfOpts()}};
 $("ab").onclick=async()=>{
   const n=$("an").value.trim();if(!n)return;
   collect();const id="i"+nid();
@@ -620,7 +577,7 @@ $("rfa").onclick=async()=>{
   collect();const it=shop.items;
   shop.refs.push({id:nid(),count:5,item:"*",r:it[0].id});await saveShop();settings();
 };
-$("sv").onclick=async()=>{collect();fix();if(await saveShop()){say("e5","✓ تحفظ");sizes();pfOpts();poster();labels()}};
+$("sv").onclick=async()=>{collect();fix();if(await saveShop()){say("e5","✓ تحفظ");sizes();poster()}};
 function poster(){
   const h=$("po");h.textContent="";
   const link=new URL("./",location.href).href+"?s="+sid;
@@ -699,7 +656,7 @@ $("rsf").onchange=async()=>{
     shop={...d.shop,owner:shop.owner};
     if(!Array.isArray(shop.cat))shop.cat=[];if(!Array.isArray(shop.refs))shop.refs=[];
     await setDoc(sref(),shop);
-    say("e13","✓ رجعت النسخة");settings();sizes();pfOpts();customers();applyBg(shop.bg);
+    say("e13","✓ رجعت النسخة");settings();sizes();applyLook();customers();applyBg(shop.bg);
   }catch(e){say("e13","الملف موش نسخة صحيحة، ولا ما تمّش الاسترجاع.",1)}
 };
 
@@ -742,7 +699,7 @@ async function pmBuild(){
   $("vfc").textContent=CARDS.filter(c=>c.vf).length+" من "+CARDS.length+" نمر مؤكدة. للتأكيد: صفحة المبيعات ← اختار الحريف ← «النمرة صحيحة».";
   h.textContent="";CS=[];
   PM.forEach(P=>{
-    const b=el("div","box"),di=el("input"),ta=el("textarea"),ls=el("div"),er=el("div","emo"),sv=SV(P);
+    const b=el("div","box"),di=el("input"),ta=el("textarea"),ls=el("div"),sv=SV(P);
     const C={P,ta,ls,qi:0,k:[],q:el("div"),
       bw:el("button","btn ok",bwTxt())};CS.push(C);
     b.appendChild(el("h3",null,P.t));
@@ -752,7 +709,7 @@ async function pmBuild(){
       b.appendChild(el("label",null,"ما جاوش من (يوم). للتجربة اكتب 0"));b.appendChild(dy);dy.oninput=()=>pmList(C);
     }
     b.appendChild(el("label",null,"نص الرسالة (تنجم تبدلو، {name} تتبدل باسم الحريف)"));
-    ta.value=sv?sv.t:msg(P,P.d);b.appendChild(er);b.appendChild(ta);
+    ta.value=sv?sv.t:msg(P,P.d);b.appendChild(ta);
     let od=di.value||0;
     const sb=el("button","btn","💾 احفظ هذا النص"),rb=el("button","btn alt","↺ رجّع النص الأصلي"),sm=el("div","msg");
     sb.onclick=async()=>{
@@ -768,7 +725,6 @@ async function pmBuild(){
       catch(e){sm.className="msg err";sm.textContent="ما تحفظش. تثبت من الإنترنت."}
     };
     b.appendChild(sb);b.appendChild(rb);b.appendChild(sm);
-    ["🌸","🎁","🎂","✨","💐","🔥","❤️","🎉"].forEach(x=>{const eb=el("button",null,x);eb.type="button";eb.onclick=()=>{ta.value+=x;pmList(C)};er.appendChild(eb)});
     b.appendChild(el("h3",null,"ابعث للحرفاء الكل"));b.appendChild(C.bw);b.appendChild(C.q);
     b.appendChild(el("div","hint","الإرسال التلقائي بضغطة وحدة للكل يتطلب خدمة مدفوعة (واتساب بيزنس API)، ندخلوه بعدين."));
     b.appendChild(el("h3",null,"أو لحريف واحد"));b.appendChild(ls);h.appendChild(b);
@@ -805,14 +761,28 @@ function applyBg(b){
   if(!b){document.body.classList.remove("hasbg");r.setProperty("--bgimg","none");return}
   document.body.classList.add("hasbg");
   r.setProperty("--bgimg",b.t==="img"?'url("'+b.v+'")':(BG[b.v]||"none"));
-  r.setProperty("--bgo",String(b.o==null?1:b.o));
 }
-const curO=()=>shop&&shop.bg&&shop.bg.o!=null?shop.bg.o:1;
+const FRAMES={none:"بلا زينة",double:"إطار ذهبي",corners:"زوايا",sides:"خطوط جانبية",diamond:"معيّنات",floral:"زخرفة ورد",glow:"توهّج"};
+function applyLook(){
+  document.documentElement.style.setProperty("--boxo",((shop&&shop.bo)||100)+"%");
+  document.body.dataset.frame=(shop&&shop.frame)||"none";
+}
+function lookRows(){
+  $("bo").value=shop.bo||100;$("bov").textContent=$("bo").value;
+  const h=$("frm");h.textContent="";
+  Object.keys(FRAMES).forEach(k=>{const b=el("button",(shop.frame||"none")===k?"on":"",FRAMES[k]);b.onclick=()=>{shop.frame=k;saveLook()};h.appendChild(b)});
+  applyLook();
+}
+async function saveLook(){
+  lookRows();
+  try{await setDoc(sref(),shop);say("e10","✓ تحفظت")}catch(e){say("e10","ما تحفظتش. تثبت من الإنترنت.",1)}
+}
+$("bo").oninput=()=>{shop.bo=Number($("bo").value);$("bov").textContent=shop.bo;applyLook()};
+$("bo").onchange=saveLook;
 function bgRows(){
   const h=$("bgp");h.textContent="";
   const cur=shop.bg&&shop.bg.t==="p"?shop.bg.v:"";
-  $("bgo").value=Math.round(curO()*100);$("bgov").textContent=$("bgo").value;
-  Object.keys(BG).forEach(k=>{const b=el("button",cur===k?"on":"");b.style.background=BG[k];b.onclick=()=>setBg({t:"p",v:k,o:curO()});h.appendChild(b)});
+  Object.keys(BG).forEach(k=>{const b=el("button",cur===k?"on":"");b.style.background=BG[k];b.onclick=()=>setBg({t:"p",v:k});h.appendChild(b)});
 }
 async function setBg(b){
   shop.bg=b;applyBg(b);bgRows();
@@ -820,8 +790,6 @@ async function setBg(b){
 }
 $("bgb").onclick=()=>$("bgf").click();
 $("bgx").onclick=()=>setBg(null);
-$("bgo").oninput=()=>{$("bgov").textContent=$("bgo").value;if(shop.bg){shop.bg.o=$("bgo").value/100;applyBg(shop.bg)}};
-$("bgo").onchange=()=>{if(shop.bg)setBg(shop.bg)};
 $("bgf").onchange=async()=>{
   const f=$("bgf").files[0];if(!f)return;
   try{
@@ -836,7 +804,7 @@ $("bgf").onchange=async()=>{
       max=Math.round(max*0.8);q=Math.max(0.4,q-0.07);
     }
     if(url.length>=LIM){say("e10","الصورة كبيرة برشا. اختار صورة أخرى.",1)}
-    else await setBg({t:"img",v:url,o:curO()});
+    else await setBg({t:"img",v:url});
   }catch(e){say("e10","ما نجمناش نقراو الصورة.",1)}
   $("bgf").value="";
 };
