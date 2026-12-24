@@ -59,12 +59,15 @@ a.btn{display:block;text-align:center;text-decoration:none}
     <div id="res"></div>
   </div>
 
+  <div class="box"><h3>التحقق بخطوتين</h3><div id="mfa"></div></div>
+
   <div class="box"><h3>المحلات</h3><div id="ls"></div></div>
 </div>
 </main>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {solve,mfaUI} from "./mfa.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,setDoc,getDocs,deleteDoc,updateDoc,collection} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -122,11 +125,11 @@ function defShop(name,type){
 
 /* login */
 $("lb").onclick=()=>signInWithEmailAndPassword(auth,$("ae").value.trim(),$("ap").value)
-  .catch(()=>say("e0","الإيميل ولا كلمة المرور غالطين",1));
+  .catch(e=>solve(auth,e)).catch(()=>say("e0","الإيميل ولا كلمة المرور ولا الكود غالطين",1));
 $("lo").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{
   if(!u){$("auth").hidden=false;$("panel").hidden=true;return}
-  $("auth").hidden=true;$("panel").hidden=false;$("who").textContent=u.email;list();
+  $("auth").hidden=true;$("panel").hidden=false;$("who").textContent=u.email;list();mfaUI(auth,$("mfa"));
 });
 
 /* message + buttons */

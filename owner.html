@@ -187,9 +187,14 @@ label.ck{display:flex;align-items:center;gap:8px}
     <div class="box"><h3>نسخة احتياطية</h3>
       <p class="hint" style="margin-top:0">حمّل نسخة من حرفائك وعملياتك وإعداداتك. اعملها مرة في الأسبوع واحفظها في مكان آمن (Google Drive مثلا).</p>
       <button class="btn" id="bkb">⬇️ حمّل النسخة الاحتياطية</button>
-      <input type="file" id="rsf" accept="application/json,.json" hidden>
+      <input type="file" id="rsf" accept="application/json,.json,text/plain,.txt" hidden>
+      <button class="btn ok" id="bks" hidden>📤 ابعث النسخة لـ Google Drive</button>
       <button class="btn alt" id="rsb">استرجاع من نسخة</button>
       <div class="msg" id="e13"></div>
+      <h3>تنظيف الكارتات الوهمية</h3>
+      <p class="hint" style="margin-top:0">يحذف الكارتات الي ما تأكدتش نمرتها، ما شرات شي، وعندها أكثر من 30 يوم.</p>
+      <button class="btn alt err" id="fkb">🧹 لوّج على الكارتات الوهمية</button>
+      <div class="msg" id="e21"></div>
       <h3>فهرس النمر</h3>
       <p class="hint" style="margin-top:0">للحرفاء المسجلين قبل التحديث. اضغطها مرة وحدة باش النمرة الواحدة ما تتسجلش مرتين.</p>
       <button class="btn alt" id="phb">تحديث فهرس النمر</button>
@@ -208,6 +213,7 @@ label.ck{display:flex;align-items:center;gap:8px}
       <button class="btn" id="wadd">زيد عامل</button>
       <button class="btn alt" id="wdel">نحّي دخول العمال الكل</button>
       <div class="hint" id="wn"></div><div class="msg" id="e20"></div></div>
+    <div class="box"><h3>التحقق بخطوتين</h3><div id="mfa"></div></div>
     <div class="box"><h3>حسابي</h3>
       <label>كلمة المرور الحالية (لازمة للتبديل)</label><input id="cpw" type="password" autocomplete="current-password">
       <h3>كلمة مرور جديدة</h3>
@@ -262,6 +268,7 @@ label.ck{display:flex;align-items:center;gap:8px}
 </main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {solve,mfaUI} from "./mfa.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,EmailAuthProvider,reauthenticateWithCredential,sendEmailVerification,updatePassword,verifyBeforeUpdateEmail,createUserWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,getDocs,collection,query,where,orderBy,limit,writeBatch,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -312,9 +319,9 @@ function stamp(c,id){
 }
 
 /* auth */
-const errs={"auth/email-already-in-use":"الإيميل هذا مستعمل من قبل","auth/weak-password":"كلمة المرور قصيرة (6 أحرف على الأقل)","auth/invalid-email":"الإيميل غالط","auth/invalid-credential":"الإيميل ولا كلمة المرور غالطين","auth/network-request-failed":"تثبت من الإنترنت","auth/too-many-requests":"برشا محاولات. استنى شوية وعاود","auth/requires-recent-login":"سكّر وادخل من جديد وعاود"};
+const errs={"auth/invalid-verification-code":"الكود غالط. عاود.","auth/email-already-in-use":"الإيميل هذا مستعمل من قبل","auth/weak-password":"كلمة المرور قصيرة (6 أحرف على الأقل)","auth/invalid-email":"الإيميل غالط","auth/invalid-credential":"الإيميل ولا كلمة المرور غالطين","auth/network-request-failed":"تثبت من الإنترنت","auth/too-many-requests":"برشا محاولات. استنى شوية وعاود","auth/requires-recent-login":"سكّر وادخل من جديد وعاود"};
 const aerr=e=>say("e2",errs[e.code]||"صار مشكل. عاود مرة أخرى",1);
-$("lb").onclick=()=>signInWithEmailAndPassword(auth,$("re").value.trim(),$("rw").value).catch(aerr);
+$("lb").onclick=()=>signInWithEmailAndPassword(auth,$("re").value.trim(),$("rw").value).catch(e=>solve(auth,e)).catch(aerr);
 $("lo").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
   if(!u){uid=null;sid=null;shop=null;applyBg(null);applyLook();document.body.classList.add("login");$("setup").hidden=true;$("auth").hidden=false;$("panel").hidden=true;return}
@@ -342,7 +349,7 @@ onAuthStateChanged(auth,async u=>{
   if(!shop.owner){$("auth").hidden=true;$("panel").hidden=true;$("setup").hidden=false;return}
   $("setup").hidden=true;
   $("auth").hidden=true;$("panel").hidden=false;$("who").textContent=staff?"حساب عامل":"لوحة صاحب المحل";["s3","s4","s5"].forEach(i=>$(i).hidden=staff);applyBg(shop.bg);document.body.classList.remove("login");
-  $("ttl").textContent=E()+" "+shop.name;sub(1);if(!staff)settings();sizes();customers();banners();flush();
+  $("ttl").textContent=E()+" "+shop.name;sub(1);if(!staff){settings();mfaUI(auth,$("mfa"))}sizes();customers();banners();flush();
   if(SUPPORT){$("spb").hidden=false;$("spa").href="https://wa.me/"+SUPPORT+"?text="+encodeURIComponent("مرحبا، عندي مشكل في كارت الفيديلتي. المحل: "+shop.name)}
 });
 
@@ -760,6 +767,8 @@ $("bkb").onclick=async()=>{
     const blob=new Blob([JSON.stringify(data)],{type:"application/json"}),a=document.createElement("a");
     a.href=URL.createObjectURL(blob);a.download="backup-"+new Date().toISOString().slice(0,10)+".json";
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    const file=new File([blob],a.download.replace(".json",".txt"),{type:"text/plain"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){$("bks").hidden=false;$("bks").onclick=()=>navigator.share({files:[file]}).catch(()=>{})}
     try{localStorage.setItem("fid_bk_"+sid,Date.now())}catch(e){}$("bn2").hidden=true;
     say("e13","✓ تحمّلت النسخة ("+cards.length+" حرفاء)");
   }catch(e){say("e13","ما نجمناش نعملو النسخة. تثبت من الإنترنت.",1)}
@@ -772,13 +781,15 @@ $("rsf").onchange=async()=>{
     if(d.v!==1||!Array.isArray(d.cards)||!d.shop||!Array.isArray(d.shop.items))throw 0;
     if(!confirm("ترجّع "+d.cards.length+" حرفاء وإعدادات المحل من نسخة "+new Date(d.t).toLocaleDateString()+"؟ البيانات الحالية بنفس الكود تتعوّض."))return;
     const ops=[];
-    d.cards.forEach(c=>{if(c&&typeof c.code==="string"&&c.code.length===6)ops.push([cref(c.code),c])});
+    d.cards.forEach(c=>{if(c&&typeof c.code==="string"&&c.code.length===6){ops.push([cref(c.code),c]);
+      if(/^\d{8}$/.test(c.phone||""))ops.push([doc(db,"shops",sid,"phones",c.phone),{t:Date.now()}]);
+      if(c.rc)ops.push([doc(db,"shops",sid,"refcodes",c.rc),{t:Date.now()}])}});
     (d.log||[]).forEach(e=>{if(e&&e.id)ops.push([lref(e.id),e])});
     for(let i=0;i<ops.length;i+=15){const b=writeBatch(db);ops.slice(i,i+15).forEach(o=>b.set(o[0],o[1]));await b.commit()}
     shop={...d.shop,owner:shop.owner,staff:shop.staff||[]};
     if(!Array.isArray(shop.cat))shop.cat=[];if(!Array.isArray(shop.refs))shop.refs=[];
     await setDoc(sref(),shop);
-    say("e13","✓ رجعت النسخة");settings();sizes();applyLook();customers();applyBg(shop.bg);
+    CA=null;say("e13","✓ رجعت النسخة");settings();sizes();applyLook();customers();applyBg(shop.bg);
   }catch(e){say("e13","الملف موش نسخة صحيحة، ولا ما تمّش الاسترجاع.",1)}
 };
 
@@ -935,7 +946,7 @@ $("bgf").onchange=async()=>{
 async function reauth(){
   const u=auth.currentUser,cp=$("cpw").value;
   if(!cp){say("e11","اكتب كلمة المرور الحالية",1);return null}
-  await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,cp));
+  await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,cp)).catch(e=>solve(auth,e));
   return u;
 }
 $("spw").onclick=async()=>{
@@ -959,11 +970,14 @@ $("sem").onclick=async()=>{
 };
 
 /* تنبيهات */
+let autoArmed=false;
 function banners(){
   qShowN();
   const u=auth.currentUser;$("bn1").hidden=staff||!u||u.emailVerified;
   let t=0;try{t=+localStorage.getItem("fid_bk_"+sid)||0}catch(e){}
   $("bn2").hidden=staff||Date.now()-t<7*864e5;
+  // النسخة الأسبوعية تتحمل وحدها مع أول لمسة
+  if(!$("bn2").hidden&&!autoArmed){autoArmed=true;addEventListener("click",e=>{if(!staff&&shop&&e.target.id!=="bkb"&&e.target.id!=="bk2"&&e.target.id!=="lo")$("bkb").click()},{once:true,capture:true})}
   if(!staff)$("wn").textContent="عدد حسابات العمال: "+(shop.staff||[]).length;
 }
 $("bk2").onclick=()=>$("bkb").click();
@@ -987,6 +1001,22 @@ $("wadd").onclick=async()=>{
 $("wdel").onclick=async()=>{
   if(!confirm("تنحّي دخول العمال الكل؟"))return;
   try{await updateDoc(sref(),{staff:[]});shop.staff=[];banners();say("e20","✓ تنحّاو")}catch(e){say("e20","ما تبدّلش. تثبت من الإنترنت.",1)}
+};
+
+/* حذف الكارتات الوهمية */
+$("fkb").onclick=async()=>{
+  say("e21","جاري البحث...");
+  try{
+    CA=null;const l=(await allCards()).filter(c=>!c.vf&&!(c.buys>0)&&!(c.pend||[]).length&&!rN(c)&&c.t<Date.now()-30*864e5);
+    if(!l.length){say("e21","ما فماش كارتات وهمية");return}
+    if(!confirm("لقينا "+l.length+" كارت:\n"+l.slice(0,10).map(c=>c.name+" · "+c.phone).join("\n")+(l.length>10?"\n...":"")+"\n\nتحذفهم؟")){say("e21","");return}
+    for(let k=0;k<l.length;k+=5){
+      const b=writeBatch(db);
+      l.slice(k,k+5).forEach(c=>{b.delete(cref(c.code));if(/^\d{8}$/.test(c.phone||""))b.delete(doc(db,"shops",sid,"phones",c.phone));if(c.rc)b.delete(doc(db,"shops",sid,"refcodes",c.rc))});
+      await b.commit();
+    }
+    CA=null;say("e21","✓ تحذفو "+l.length);customers();
+  }catch(e){say("e21","ما تمّش. تثبت من الإنترنت.",1)}
 };
 
 /* فهرس النمر للحرفاء القدام */

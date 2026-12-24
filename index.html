@@ -140,7 +140,7 @@ const dt=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,"0")+"/"+
 
 /* languages */
 const I={
-ar:{b_fwa:"💬 كلّم المحل على واتساب",soc_h:"تابعنا وكلمنا",ttl:"كارت الفيديلتي",nos_t:"ما لقيناش المحل.",nos_h:"سكاني الـ QR الي معلّق في المحل باش تحل صفحة الكارت متاعك.",
+ar:{e_many:"تعملو برشا كارتات من هذا التليفون. عاود غدوة ولا اطلب من البايع.",b_fwa:"💬 كلّم المحل على واتساب",soc_h:"تابعنا وكلمنا",ttl:"كارت الفيديلتي",nos_t:"ما لقيناش المحل.",nos_h:"سكاني الـ QR الي معلّق في المحل باش تحل صفحة الكارت متاعك.",
 reg_h:"اعمل كارتك",l_name:"الاسم",p_name:"مثال: سامي",l_phone:"نمرة التليفون (8 أرقام)",l_bd:"تاريخ الميلاد (اختياري، نخزنو اليوم والشهر برك)",
 l_ref:"كود الإحالة متاع صاحبك الي عرّفك (اختياري)",
 consent:"أوافق على أن المحل يحفظ اسمي ونمرة تليفوني (وتاريخ ميلادي إن كتبتو) لتسيير الفيديلتي وإرسال عروض بالواتساب أو SMS. نجم نطلب حذف بياناتي أو إيقاف الرسائل في أي وقت من المحل.",
@@ -151,7 +151,7 @@ e_gen:"صار مشكل. عاود مرة أخرى.",e_susp:"التسجيل موق
 shop:"المحل",mr:"كود الإحالة متاعك (هذا الي تعطيه لأصحابك):",gift:"هدية",free:"مجانا",ask:" — اطلبها من البايع",
 h_prod:"المنتجات والمكافآت",nore:"(بلا مكافأة)",win:"وتربح",cur:"د",h_cat:"العطور المتوفرة",men:"رجالي",women:"نسائي",special:"سعر خاص:",
 h_ref:"الإحالة",refd:"كل صديق جديد يعمل أول شراء (أي منتج) يتحسب ليك نقطة.",refn:n=>"🤝 أصحابك الي جبتهم: "+n,reft:(c,r,n)=>c+" أصدقاء ← "+r+" ("+Math.min(n,c)+"/"+c+")",refmsg:(n,o,l,x)=>"🎉 عندك "+n+" أصدقاء! تنجم تهز في المحل: "+o+"، ولا تكمل: باقيلك "+l+" باش تهز "+x+". هدية وحدة برك، والعداد يرجع لصفر بعدها.",refmax:(n,o)=>"🎉 عندك "+n+" أصدقاء! تنجم تهز في المحل: "+o+". هدية وحدة برك، والعداد يرجع لصفر بعدها.",h_hist:"آخر مشترياتي",arrow:"←",tab_card:"💳 كارتي",tab_perf:"🧴 العطور",perf_empty:"ما فماش عطور مسجلة توا.",special_note:"سعر خاص"},
-fr:{b_fwa:"💬 Écrire à la boutique sur WhatsApp",soc_h:"Suivez-nous et contactez-nous",ttl:"Carte de fidélité",nos_t:"Boutique introuvable.",nos_h:"Scannez le QR affiché en boutique pour ouvrir votre carte.",
+fr:{e_many:"Trop de cartes créées depuis ce téléphone. Réessayez demain ou demandez au vendeur.",b_fwa:"💬 Écrire à la boutique sur WhatsApp",soc_h:"Suivez-nous et contactez-nous",ttl:"Carte de fidélité",nos_t:"Boutique introuvable.",nos_h:"Scannez le QR affiché en boutique pour ouvrir votre carte.",
 reg_h:"Créez votre carte",l_name:"Nom",p_name:"Ex : Sami",l_phone:"Numéro de téléphone (8 chiffres)",l_bd:"Date de naissance (facultatif, seuls le jour et le mois sont gardés)",
 l_ref:"Code de parrainage de votre ami (facultatif)",
 consent:"J'accepte que la boutique conserve mon nom et mon numéro de téléphone (et ma date de naissance si je la renseigne) pour gérer le programme de fidélité et m'envoyer des offres par WhatsApp ou SMS. Je peux demander la suppression de mes données ou l'arrêt des messages à tout moment auprès de la boutique.",
@@ -286,6 +286,9 @@ $("mk").onclick=async()=>{
   if(!n||!/^[2-59]\d{7}$/.test(p)){say("e1","e_form");return}
   if(!$("cs").checked){say("e1","e_consent");return}
   if(shop&&shop.active===false){say("e1","e_susp");return}
+  // حد بسيط: كارتين في النهار من نفس التليفون
+  let made=[];try{made=(JSON.parse(localStorage.getItem("fid_n_"+sid))||[]).filter(x=>x>Date.now()-864e5)}catch(e){}
+  if(made.length>=2){say("e1","e_many");return}
   let f=refOnC()?$("rfi").value.trim().toUpperCase():"";
   // كود الإحالة يتأكد منو عبر وثيقة refcodes (ما تكشفش كود الكارت ولا معلومات المحال)
   if(f){try{if(f.length!==6)f="";else{const r=await getDoc(doc(db,"shops",sid,"refcodes",f));if(!r.exists())f=""}}catch(e){f=""}}
@@ -293,7 +296,7 @@ $("mk").onclick=async()=>{
   const c={code,rc,name:n,phone:p,bd:($("bdi").value||"").slice(5),ref:f,t:Date.now(),st:{},pend:[],buys:0,last:0,rp:{},cnt:{},hist:[],cs:true};
   // البطاقة + فهرس النمرة في عملية وحدة. إذا النمرة موجودة، القواعد ترفض الكتابة فتفشل العملية كلها.
   const b=writeBatch(db);b.set(cref(code),c);b.set(doc(db,"shops",sid,"phones",p),{t:Date.now(),c:code});b.set(doc(db,"shops",sid,"refcodes",rc),{t:Date.now()});
-  try{await b.commit();try{localStorage.setItem(CK(),code)}catch(e){}say("e1","");watch(code)}
+  try{await b.commit();try{localStorage.setItem("fid_n_"+sid,JSON.stringify([...made,Date.now()]))}catch(e){}try{localStorage.setItem(CK(),code)}catch(e){}say("e1","");watch(code)}
   catch(e){say("e1",e&&e.code==="permission-denied"?"e_dup":"e_gen")}
 };
 $("rcb").onclick=async()=>{
