@@ -111,6 +111,7 @@ label.ck{display:flex;align-items:center;gap:8px}
   <h3>أنشئ حسابك</h3>
   <p class="hint" style="margin-top:0">هذا أول دخول. اختار إيميلك وكلمة مرورك. المرة الجاية تدخل بيهم هم، موش بالي عطاك مزوّد الخدمة.</p>
   <label>إيميلك (غير الي دخلت بيه توّا)</label><input id="ne" type="email" autocomplete="email">
+  <label>أعد كتابة الإيميل</label><input id="ne2" type="email" autocomplete="off">
   <label>كلمة المرور (6 أحرف على الأقل)</label><input id="np" type="password" autocomplete="new-password">
   <label>أعد كتابة كلمة المرور</label><input id="np2" type="password" autocomplete="new-password">
   <button class="btn" id="nb">أنشئ حسابي</button>
@@ -122,6 +123,9 @@ label.ck{display:flex;align-items:center;gap:8px}
   <div class="row"><span id="who"></span><button id="lo">خروج</button></div>
   <div class="tabs"><button id="s1" class="on">مبيعات</button><button id="s2">السجل</button><button id="s4">إحصائيات</button><button id="s5">تخفيض</button><button id="s3">إعدادات</button></div>
 
+  <div id="bn1" class="box" hidden><div class="hint">✉️ أكّد إيميلك باش تضمن استرجاع كلمة المرور. حل الرابط الي يوصلك (ثبّت في Spam).</div><button class="btn alt" id="vmail">ابعثلي رابط التأكيد</button><div class="msg" id="e19"></div></div>
+  <div id="bn2" class="box" hidden><div class="hint">💾 فات أسبوع بلا نسخة احتياطية.</div><button class="btn" id="bk2">حمّلها توا</button></div>
+  <div id="bn3" class="box" hidden><div class="hint" id="qn"></div></div>
   <div id="p1">
     <div class="box">
       <label>نمرة الحريف ولا كود الكارت</label>
@@ -159,6 +163,13 @@ label.ck{display:flex;align-items:center;gap:8px}
       <button class="btn" id="sv">حفظ</button>
       <div class="msg" id="e5"></div>
     </div>
+    <div class="box"><h3>تواصل معانا (يبان للحرفاء)</h3>
+      <p class="hint" style="margin-top:0">خلي الخانة فارغة إذا ما تحبهاش تظهر.</p>
+      <label>نمرة التليفون (8 أرقام)</label><input id="ctel" inputmode="numeric" maxlength="8">
+      <label>رابط صفحة الفايسبوك</label><input id="cfb" dir="ltr" placeholder="https://facebook.com/...">
+      <label>إنستغرام (الرابط ولا اسم الحساب)</label><input id="cig" dir="ltr" placeholder="@myshop">
+      <button class="btn" id="csv">حفظ</button>
+      <div class="msg" id="e18"></div></div>
     <div class="box"><h3>ملصق المحل</h3>
       <p class="hint" style="margin-top:0">علقو في الحانوت. الحريف يسكانيه ويحل صفحة التسجيل.</p><div id="po"></div></div>
     <div class="box"><h3>خلفية الشاشة</h3>
@@ -190,6 +201,13 @@ label.ck{display:flex;align-items:center;gap:8px}
     <div class="box" id="spb" hidden><h3>الدعم</h3>
       <p class="hint" style="margin-top:0">عندك مشكل ولا الصفحة ما تخدمش؟ ابعثلنا.</p>
       <a class="btn ok" id="spa" target="_blank" rel="noopener">💬 كلّم الدعم على واتساب</a></div>
+    <div class="box"><h3>حساب العمال</h3>
+      <p class="hint" style="margin-top:0">العامل ينجم يبيع ويسلّم الهدايا برك. ما يشوفش الإعدادات ولا الإحصائيات، وما ينجمش يتراجع ولا يحذف.</p>
+      <label>إيميل العامل</label><input id="wem" type="email" autocomplete="off">
+      <label>كلمة مرور (6 أحرف على الأقل)</label><input id="wpw" type="password" autocomplete="new-password">
+      <button class="btn" id="wadd">زيد عامل</button>
+      <button class="btn alt" id="wdel">نحّي دخول العمال الكل</button>
+      <div class="hint" id="wn"></div><div class="msg" id="e20"></div></div>
     <div class="box"><h3>حسابي</h3>
       <label>كلمة المرور الحالية (لازمة للتبديل)</label><input id="cpw" type="password" autocomplete="current-password">
       <h3>كلمة مرور جديدة</h3>
@@ -244,12 +262,17 @@ label.ck{display:flex;align-items:center;gap:8px}
 </main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,EmailAuthProvider,reauthenticateWithCredential,updatePassword,verifyBeforeUpdateEmail,createUserWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,getDocs,collection,query,where,orderBy,limit,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,EmailAuthProvider,reauthenticateWithCredential,sendEmailVerification,updatePassword,verifyBeforeUpdateEmail,createUserWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,getDocs,collection,query,where,orderBy,limit,writeBatch,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 if(/^https?:$/.test(location.protocol))document.getElementById("boot").hidden=true;
 const app=initializeApp({apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6"});
-const auth=getAuth(app),db=getFirestore(app);
+// حماية من التسجيل الوهمي: حط هنا مفتاح reCAPTCHA v3 الخاص بـ App Check (فارغ = معطلة)
+const APPCHECK_KEY="";
+async function guard(a){if(!APPCHECK_KEY)return;try{const m=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js");m.initializeAppCheck(a,{provider:new m.ReCaptchaV3Provider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true})}catch(e){}}
+await guard(app);
+const auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 const app2=initializeApp(app.options,"second"),auth2=getAuth(app2);
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -258,7 +281,7 @@ const z2=n=>String(n).padStart(2,"0");
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const SUPPORT=""; // رقم واتساب الدعم بصيغة دولية، مثال: 21620123456
 
-let uid=null,sid=null,shop=null,cur=null,busy=false;
+let uid=null,sid=null,shop=null,cur=null,busy=false,staff=false;
 const sref=()=>doc(db,"shops",sid);
 const cref=c=>doc(db,"shops",sid,"cards",c);
 const lref=i=>doc(db,"shops",sid,"log",i);
@@ -299,9 +322,11 @@ onAuthStateChanged(auth,async u=>{
   try{
     let s=await getDoc(doc(db,"shops",uid));
     if(s.exists()&&s.data().owner&&s.data().owner!==uid){await signOut(auth);say("e2","الحساب هذا تبدّل. ادخل بالإيميل وكلمة المرور الجدد الي عملتهم.",1);return}
-    if(s.exists())sid=uid;
+    if(s.exists()){sid=uid;staff=false}
     else{
-      const q=await getDocs(query(collection(db,"shops"),where("owner","==",uid)));
+      let q=await getDocs(query(collection(db,"shops"),where("owner","==",uid)));
+      staff=false;
+      if(q.empty){q=await getDocs(query(collection(db,"shops"),where("staff","array-contains",uid)));staff=!q.empty}
       if(q.empty){await signOut(auth);say("e2","هذا الحساب ما عندوش محل مفعّل. اتصل بمزوّد الخدمة.",1);return}
       s=q.docs[0];sid=s.id;
     }
@@ -311,13 +336,13 @@ onAuthStateChanged(auth,async u=>{
     if(!Array.isArray(shop.items)||!Array.isArray(shop.refs)){
       const d=defShop(shop.name||"محلي");
       shop={...d,...shop,items:Array.isArray(shop.items)?shop.items:d.items,refs:Array.isArray(shop.refs)?shop.refs:d.refs};
-      await setDoc(sref(),shop);
+      if(!staff)await setDoc(sref(),shop);
     }
   }catch(e){say("e2","ما نجمناش نحلو حساب المحل",1);return}
   if(!shop.owner){$("auth").hidden=true;$("panel").hidden=true;$("setup").hidden=false;return}
   $("setup").hidden=true;
-  $("auth").hidden=true;$("panel").hidden=false;$("who").textContent="لوحة صاحب المحل";applyBg(shop.bg);document.body.classList.remove("login");
-  $("ttl").textContent=E()+" "+shop.name;sub(1);settings();sizes();customers();
+  $("auth").hidden=true;$("panel").hidden=false;$("who").textContent=staff?"حساب عامل":"لوحة صاحب المحل";["s3","s4","s5"].forEach(i=>$(i).hidden=staff);applyBg(shop.bg);document.body.classList.remove("login");
+  $("ttl").textContent=E()+" "+shop.name;sub(1);if(!staff)settings();sizes();customers();banners();flush();
   if(SUPPORT){$("spb").hidden=false;$("spa").href="https://wa.me/"+SUPPORT+"?text="+encodeURIComponent("مرحبا، عندي مشكل في كارت الفيديلتي. المحل: "+shop.name)}
 });
 
@@ -337,6 +362,7 @@ $("nx").onclick=()=>signOut(auth);
 $("nb").onclick=async()=>{
   const em=$("ne").value.trim().toLowerCase(),p1=$("np").value,p2=$("np2").value;
   if(!/^\S+@\S+\.\S+$/.test(em)){say("e12","الإيميل غالط",1);return}
+  if(em!==$("ne2").value.trim().toLowerCase()){say("e12","الإيميلين مش كيف كيف. ثبّت مليح، بيه تسترجع كلمة المرور.",1);return}
   if(p1.length<6){say("e12","كلمة المرور قصيرة (6 أحرف على الأقل)",1);return}
   if(p1!==p2){say("e12","كلمتا المرور مش متطابقتين",1);return}
   $("nb").disabled=true;say("e12","");
@@ -348,6 +374,7 @@ $("nb").onclick=async()=>{
       try{nu=(await signInWithEmailAndPassword(auth2,em,p1)).user.uid}
       catch(x){throw {code:"auth/email-already-in-use"}}
     }
+    try{await sendEmailVerification(auth2.currentUser)}catch(x){}
     await signOut(auth2);
     shop.owner=nu;
     await setDoc(sref(),shop);
@@ -407,14 +434,38 @@ async function info(){
     a.href=wa(cur.phone,"مرحبا "+cur.name+"، باش نأكدو نمرتك لكارت "+shop.name+": ردّ علينا بكود كارتك (6 أحرف).");
     a.target="_blank";a.rel="noopener";
     const v=el("button","btn ok","✓ النمرة صحيحة (الحريف ردّ بالكود)");
-    v.onclick=async()=>{cur.vf=true;try{await setDoc(cref(cur.code),cur);say("e3","✓ النمرة تأكدت")}catch(e){say("e3","ما تسجلتش. عاود.",1)}info();customers()};
+    v.onclick=async()=>{cur.vf=true;try{await updateDoc(cref(cur.code),{vf:true});CA=null;say("e3","✓ النمرة تأكدت")}catch(e){say("e3","ما تسجلتش. عاود.",1)}info();customers()};
     pq.appendChild(w);pq.appendChild(a);pq.appendChild(v);
   }
+  if(!staff){const d=el("button","btn alt err","🗑 حذف الحريف");const c=cur;d.onclick=()=>delCard(c);pq.appendChild(d)}
+}
+async function delCard(c){
+  if(!confirm("تحذف «"+c.name+"» ("+c.phone+") نهائيا؟\nالكارت والنقاط والهدايا يمشيو وما يرجعوش."))return;
+  try{
+    const b=writeBatch(db);b.delete(cref(c.code));
+    if(/^\d{8}$/.test(c.phone||""))b.delete(doc(db,"shops",sid,"phones",c.phone));
+    if(c.rc)b.delete(doc(db,"shops",sid,"refcodes",c.rc));
+    await b.commit();
+    const r=await getDocs(query(collection(db,"shops",sid,"log"),where("p","==",c.code)));
+    for(let i=0;i<r.docs.length;i+=15){const u=writeBatch(db);r.docs.slice(i,i+15).forEach(d=>u.update(d.ref,{cn:"حريف محذوف"}));await u.commit()}
+    CA=null;cur=null;$("sp").value="";$("ci").textContent="";$("pq").textContent="";say("e3","✓ تحذف الحريف ونمرتو تحررت");
+  }catch(e){say("e3","ما تحذفش. تثبت من الإنترنت.",1)}
+  customers();
 }
 $("sp").oninput=()=>{const v=$("sp").value.trim();if(v.length===8||v.length===6)info();else{cur=null;$("ci").textContent="";$("pq").textContent=""}};
-async function commit(batch,m){
-  try{await batch.commit();say("e3",m)}catch(e){say("e3","ما تسجلتش العملية. تثبت من الإنترنت وعاود.",1)}
-  await info();customers();
+const askPhone=c=>{const v=prompt("للتأكد: اسأل الحريف على آخر 4 أرقام من نمرتو");if(v===null)return false;if(v.trim()!==String(c.phone).slice(-4)){say("e3","الأرقام غالطة. الهدية ما تعطاتش.",1);return false}return true};
+const offline=e=>!navigator.onLine||(e&&e.code==="unavailable");
+/* العمليات الكل بـ transaction: زوز تليفونات ما يمسحوش بعضهم */
+async function redeem(code,change){
+  await runTransaction(db,async tx=>{
+    const s=await tx.get(cref(code));if(!s.exists())throw {m:"ما لقيناش الحريف"};
+    const c=s.data(),e=change(c);
+    tx.set(cref(code),c);tx.set(lref(e.id),e);
+  });
+}
+async function after(run,m){
+  try{await run();say("e3",m)}catch(e){say("e3",e.m||(offline(e)?"تسليم الهدية يلزمو إنترنت.":"ما تسجلتش العملية. عاود."),1)}
+  CA=null;await info();customers();
 }
 async function gift(j){
   if(busy)return;
@@ -424,11 +475,11 @@ async function gift(j){
 async function doGift(j){
   const c=await findCard();if(!c||j>=c.pend.length)return;
   const r=c.pend[j];
-  if(!confirm("تسليم "+rt(r)+" لـ "+c.name+" ؟"))return;
-  c.pend.splice(j,1);
-  const e={id:nid(),t:Date.now(),k:"gift",p:c.code,cn:c.name,r,u:0};
-  const b=writeBatch(db);b.set(cref(c.code),c);b.set(lref(e.id),e);
-  await commit(b,"✓ تسلّمت "+rt(r));
+  if(!askPhone(c)||!confirm("تسليم "+rt(r)+" لـ "+c.name+" ؟"))return;
+  await after(()=>redeem(c.code,x=>{
+    const i=x.pend.indexOf(r);if(i<0)throw {m:"الهدية هذي تسلّمت من قبل"};
+    x.pend.splice(i,1);return {id:nid(),t:Date.now(),k:"gift",p:x.code,cn:x.name,r,u:0};
+  }),"✓ تسلّمت "+rt(r));
 }
 async function refGift(tid){
   if(busy)return;
@@ -439,11 +490,69 @@ async function doRefGift(tid){
   const c=await findCard();if(!c)return;
   const tier=shop.refs.find(x=>x.id===tid),n=rN(c);
   if(!tier||n<tier.count){say("e3","ما وصلش العدد المطلوب",1);return}
-  if(!confirm("تسليم "+rt(tier.r)+" لـ "+c.name+" (إحالة)؟\n\nعندو "+n+" أصدقاء. الهدية هذي تستهلك كل الأصدقاء والعداد يرجع لصفر."))return;
-  c.rn=0;
-  const e={id:nid(),t:Date.now(),k:"rgift",p:c.code,cn:c.name,r:tier.r,n,u:0};
-  const b=writeBatch(db);b.set(cref(c.code),c);b.set(lref(e.id),e);
-  await commit(b,"✓ تسلّمت "+rt(tier.r)+" (إحالة)");
+  if(!askPhone(c)||!confirm("تسليم "+rt(tier.r)+" لـ "+c.name+" (إحالة)؟\n\nعندو "+n+" أصدقاء. الهدية هذي تستهلك كل الأصدقاء والعداد يرجع لصفر."))return;
+  await after(()=>redeem(c.code,x=>{
+    const k=rN(x);if(k<tier.count)throw {m:"الهدية هذي تسلّمت من قبل"};
+    x.rn=0;return {id:nid(),t:Date.now(),k:"rgift",p:x.code,cn:x.name,r:tier.r,n:k,u:0};
+  }),"✓ تسلّمت "+rt(tier.r)+" (إحالة)");
+}
+/* تسجيل بيع. id ثابت: كان تعاود تتبعث نفس العملية ما تتحسبش مرتين */
+async function applySale(code,q){
+  const first=await getDoc(cref(code));if(!first.exists())throw {m:"ما لقيناش الحريف"};
+  const f=first.data();let rcode=null;
+  if(refOn()&&f.ref&&f.ref!==f.rc){
+    const rs=await getDocs(query(collection(db,"shops",sid,"cards"),where("rc","==",f.ref),limit(1)));
+    if(!rs.empty&&rs.docs[0].id!==code)rcode=rs.docs[0].id;
+  }
+  let m="";
+  await runTransaction(db,async tx=>{
+    const done=await tx.get(lref(q.id));
+    const s=await tx.get(cref(code));
+    const rs=rcode?await tx.get(cref(rcode)):null;
+    if(done.exists()){m="✓ العملية مسجلة من قبل";return}
+    if(!s.exists())throw {m:"ما لقيناش الحريف"};
+    const it=item(q.i);if(!it)throw {m:"المنتج تنحّى"};
+    const c=s.data(),isFirst=(c.buys||0)===0,st=stamp(c,q.i);
+    const e={id:q.id,t:q.t,k:"sale",p:c.code,cn:c.name,i:q.i,nm:it.name,pr:q.pr,n:st.n,s:st.s,r:st.r,u:0,pl:c.last||0,ra:[]};
+    c.buys=(c.buys||0)+1;c.last=Math.max(c.last||0,q.t);
+    c.hist=[{id:e.id,t:q.t,nm:it.name,r:st.r},...(c.hist||[])].slice(0,5);
+    const R=isFirst&&rs&&rs.exists()?rs.data():null;
+    if(R){const pre=rN(R);R.rn=pre+1;e.rf={p:R.code,pre}}
+    tx.set(cref(code),c);if(R)tx.set(cref(R.code),R);tx.set(lref(e.id),e);
+    m="✓ "+it.name+" لـ "+c.name+(st.s&&st.r==null?" ("+(c.st[q.i]||0)+"/"+it.n+")":"");
+    if(st.r!=null)m="🎁 "+c.name+" ربح "+rt(st.r);
+    if(R){m+=" · 🤝 "+R.name+" ("+R.rn+" أصدقاء)";const tr=shop.refs.find(x=>x.count===R.rn);if(tr)m+=" 🎉 تنجم توا يهز "+rt(tr.r)}
+  });
+  CA=null;return m;
+}
+/* طابور البيع بلا إنترنت */
+const QK=()=>"fid_q_"+sid;
+const qGet=()=>{try{return JSON.parse(localStorage.getItem(QK()))||[]}catch(e){return []}};
+const qSet=a=>{try{localStorage.setItem(QK(),JSON.stringify(a));qShowN();return true}catch(e){return false}};
+function qShowN(){const a=qGet();$("bn3").hidden=!a.length;$("qn").textContent="⏳ "+a.length+" عملية بيع تستنى الإنترنت. تتبعث وحدها كي يرجع."}
+let flushing=false;
+async function flush(){
+  if(!shop||flushing||!navigator.onLine)return;
+  flushing=true;const bad=[];
+  try{
+    for(const q of qGet()){
+      try{
+        const code=await codeOf(q.v);if(!code)throw {m:"ما لقيناش الحريف"};
+        await applySale(code,q);
+      }catch(e){if(!e.m)break;bad.push(q.v+": "+e.m)}
+      qSet(qGet().filter(x=>x.id!==q.id));
+    }
+  }finally{flushing=false;qShowN()}
+  if(bad.length)alert("عمليات ما تسجلتش:\n"+bad.join("\n"));
+  customers();
+}
+addEventListener("online",flush);setInterval(flush,60000);
+async function codeOf(v){
+  if(/^\d{8}$/.test(v)){
+    const r=await getDocs(query(collection(db,"shops",sid,"cards"),where("phone","==",v)));
+    return r.empty?null:r.docs.map(d=>d.data()).sort((a,b)=>(b.buys||0)-(a.buys||0))[0].code;
+  }
+  return v.length===6?v:null;
 }
 async function sell(id){
   if(busy)return;
@@ -451,26 +560,17 @@ async function sell(id){
   try{await doSell(id)}finally{busy=false;sizes()}
 }
 async function doSell(id){
-  const c=await findCard();if(!c){say("e3","ما لقيناش الحريف",1);return}
-  const it0=item(id);
-  if(!confirm("متأكد من البيع؟\n\nالحريف: "+c.name+"\nالمنتج: "+it0.name+"\nالسعر: "+it0.price+" د"))return;
-  const it=item(id),t=Date.now(),st=stamp(c,id);
-  const e={id:nid(),t,k:"sale",p:c.code,cn:c.name,i:id,nm:it.name,pr:it.price,n:st.n,s:st.s,r:st.r,u:0,pl:c.last||0,ra:[]};
-  const first=(c.buys||0)===0;
-  c.buys=(c.buys||0)+1;c.last=t;
-  c.hist=[{id:e.id,t,nm:it.name,r:st.r},...(c.hist||[])].slice(0,5);
-  c.cnt=c.cnt||{};
-  let R=null;
-  // الإحالة تتحسب كان في أول شراء للصديق، وتلقى المُحيل بكود الإحالة (rc) موش بكود الكارت
-  if(refOn()&&first&&c.ref&&c.ref!==c.rc){try{const rs=await getDocs(query(collection(db,"shops",sid,"cards"),where("rc","==",c.ref),limit(1)));if(!rs.empty){R=rs.docs[0].data();if(R.code===c.code)R=null}}catch(x){}}
-  if(R){const pre=rN(R);R.rn=pre+1;e.rf={p:R.code,pre}}
-  const b=writeBatch(db);b.set(cref(c.code),c);
-  if(R)b.set(cref(R.code),R);
-  b.set(lref(e.id),e);
-  let m="✓ "+it.name+" لـ "+c.name+(st.s&&st.r==null?" ("+(c.st[id]||0)+"/"+it.n+")":"");
-  if(st.r!=null)m="🎁 "+c.name+" ربح "+rt(st.r);
-  if(R){m+=" · 🤝 "+R.name+" ("+R.rn+" أصدقاء)";const tr=shop.refs.find(x=>x.count===R.rn);if(tr)m+=" 🎉 تنجم توا يهز "+rt(tr.r)}
-  await commit(b,m);
+  const v=$("sp").value.trim().toUpperCase(),it=item(id);
+  if(!/^(\d{8}|[A-Z2-9]{6})$/.test(v)){say("e3","اكتب النمرة ولا الكود",1);return}
+  let c=null;try{c=await findCard()}catch(e){}
+  if(!c&&navigator.onLine){say("e3","ما لقيناش الحريف",1);return}
+  if(!confirm("متأكد من البيع؟\n\nالحريف: "+(c?c.name:v+" (بلا إنترنت، ثبّت مليح)")+"\nالمنتج: "+it.name+"\nالسعر: "+it.price+" د"))return;
+  const q={id:nid(),t:Date.now(),v:c?c.code:v,i:id,pr:it.price};
+  const keep=()=>{if(qSet([...qGet(),q]))say("e3","⏳ بلا إنترنت: العملية تحفظت في التليفون وتتبعث وحدها");else say("e3","ما تسجلتش العملية. تثبت من الإنترنت.",1)};
+  if(offline()){keep();return}
+  try{say("e3",await applySale(c.code,q))}
+  catch(e){if(offline(e))keep();else say("e3",e.m||"ما تسجلتش العملية. عاود.",1)}
+  await info();customers();
 }
 async function customers(){
   const h=$("ls");h.textContent="";
@@ -489,31 +589,30 @@ async function customers(){
 /* log + undo */
 const note=t=>{const h=$("lg");h.insertBefore(el("div","msg err",t),h.firstChild)};
 async function undo(e){
-  if(e.u)return;
-  const cards={};
-  const get=async code=>{if(!(code in cards)){const s=await getDoc(cref(code));cards[code]=s.exists()?s.data():null}return cards[code]};
-  let ok=true;
-  const rm=async(code,g)=>{const cd=await get(code);if(!cd){ok=false;return}const i=cd.pend.indexOf(g);if(i<0)ok=false;else cd.pend.splice(i,1)};
-  const c=await get(e.p);if(!c)return;
-  if(e.k==="sale"){
-    if(e.s&&e.r!=null)await rm(e.p,e.r);
-    for(const x of e.ra||[])if(x.g!=null)await rm(x.rp,x.g);
-    let rfc=null;
-    if(e.rf){rfc=await get(e.rf.p);if(!rfc||rN(rfc)<e.rf.pre+1)ok=false}
-    if(!ok){note("ما ننجموش نتراجعو: الهدية تعطات");return}
-    if(rfc)rfc.rn=rN(rfc)-1;
-    if(e.s)c.st[e.i]=e.r!=null?(c.st[e.i]||0)+e.n-1:Math.max(0,(c.st[e.i]||0)-1);
-    c.buys=Math.max(0,(c.buys||1)-1);if(c.last===e.t)c.last=e.pl;
-    c.hist=(c.hist||[]).filter(h=>h.id!==e.id);
-    for(const x of e.ra||[]){const rc=await get(x.rp);if(rc){rc.rp=rc.rp||{};rc.rp[x.rid]=x.pre}if(c.cnt)delete c.cnt[x.rid]}
-  }else if(e.k==="gift")c.pend.push(e.r);
-  else if(e.k==="rgift")c.rn=rN(c)+(e.n||0);
-  else return;
-  const b=writeBatch(db);
-  for(const k in cards)if(cards[k])b.set(cref(k),cards[k]);
-  b.update(lref(e.id),{u:1});
-  try{await b.commit()}catch(x){note("ما تمّش التراجع. عاود.");return}
-  logs();info();customers();
+  if(e.u||staff)return;
+  try{
+    await runTransaction(db,async tx=>{
+      const l=await tx.get(lref(e.id));if(!l.exists()||l.data().u)throw {m:"تم التراجع من قبل"};
+      const cards={};
+      for(const k of new Set([e.p,e.rf&&e.rf.p,...(e.ra||[]).map(x=>x.rp)].filter(Boolean))){const s=await tx.get(cref(k));cards[k]=s.exists()?s.data():null}
+      const c=cards[e.p];if(!c)throw {m:"الحريف تحذف"};
+      const no={m:"ما ننجموش نتراجعو: الهدية تعطات"};
+      const rm=(k,g)=>{const cd=cards[k],i=cd?cd.pend.indexOf(g):-1;if(i<0)throw no;cd.pend.splice(i,1)};
+      if(e.k==="sale"){
+        if(e.s&&e.r!=null)rm(e.p,e.r);
+        for(const x of e.ra||[])if(x.g!=null)rm(x.rp,x.g);
+        if(e.rf&&cards[e.rf.p]){const rf=cards[e.rf.p];if(rN(rf)<e.rf.pre+1)throw no;rf.rn=rN(rf)-1}
+        if(e.s)c.st[e.i]=e.r!=null?(c.st[e.i]||0)+e.n-1:Math.max(0,(c.st[e.i]||0)-1);
+        c.buys=Math.max(0,(c.buys||1)-1);if(c.last===e.t)c.last=e.pl;
+        c.hist=(c.hist||[]).filter(h=>h.id!==e.id);
+        for(const x of e.ra||[]){const rc=cards[x.rp];if(rc){rc.rp=rc.rp||{};rc.rp[x.rid]=x.pre}if(c.cnt)delete c.cnt[x.rid]}
+      }else if(e.k==="gift")c.pend.push(e.r);
+      else if(e.k==="rgift")c.rn=rN(c)+(e.n||0);
+      for(const k in cards)if(cards[k])tx.set(cref(k),cards[k]);
+      tx.update(lref(e.id),{u:1});
+    });
+  }catch(x){note(x.m||"ما تمّش التراجع. عاود.");return}
+  CA=null;logs();info();customers();
 }
 async function logs(){
   const h=$("lg");h.textContent="";
@@ -526,7 +625,7 @@ async function logs(){
       const tx=z2(t.getHours())+":"+z2(t.getMinutes())+" "+z2(t.getDate())+"/"+z2(t.getMonth()+1)+" · "+(e.cn||e.p)+" · "+w;
       const row=el("div","row");row.appendChild(el("span",e.u?"del":null,tx));
       if(e.u)row.appendChild(el("span","hint","تراجع"));
-      else{const b=el("button",null,"تراجع");b.onclick=()=>undo(e);row.appendChild(b)}
+      else if(!staff){const b=el("button",null,"تراجع");b.onclick=()=>undo(e);row.appendChild(b)}
       h.appendChild(row);
     });
   }catch(e){h.textContent="ما نجمناش نجيبو السجل"}
@@ -546,6 +645,24 @@ async function saveShop(){
   try{await setDoc(sref(),shop);$("ttl").textContent=E()+" "+shop.name;return true}
   catch(e){say("e5","ما تحفظش. تثبت من الإنترنت.",1);return false}
 }
+function contactRows(){$("ctel").value=shop.tel||"";$("cfb").value=shop.fb||"";$("cig").value=shop.ig||""}
+$("csv").onclick=async()=>{
+  const tel=$("ctel").value.replace(/\D/g,"");
+  let fb=$("cfb").value.trim(),ig=$("cig").value.trim();
+  if(tel&&!/^\d{8}$/.test(tel)){say("e18","النمرة لازم تكون 8 أرقام",1);return}
+  if(fb&&!/^https?:\/\//i.test(fb))fb="https://"+fb;
+  fb=fb.replace(/^http:/i,"https:");
+  if(fb&&!/^https:\/\/((www|m|web)\.)?(facebook\.com|fb\.com|fb\.me)\/\S+$/i.test(fb)){say("e18","رابط الفايسبوك غالط. انسخو من صفحتك.",1);return}
+  if(ig){
+    const u=/^@?([A-Za-z0-9._]{1,30})$/.exec(ig),l=/^(https?:\/\/)?(www\.)?instagram\.com\/(\S+)$/i.exec(ig);
+    if(l)ig="https://instagram.com/"+l[3];
+    else if(u&&!/instagram\.com/i.test(ig))ig="https://instagram.com/"+u[1];
+    else{say("e18","حساب الإنستغرام غالط",1);return}
+  }
+  shop.tel=tel;shop.fb=fb;shop.ig=ig;
+  try{await setDoc(sref(),shop);contactRows();say("e18","✓ تحفظ")}
+  catch(e){say("e18","ما تحفظش. تثبت من الإنترنت.",1)}
+};
 const opts=(sel,cur)=>shop.items.forEach(y=>{const o=el("option",null,y.name);o.value=y.id;if(y.id===cur)o.selected=true;sel.appendChild(o)});
 function settings(){
   $("sn").value=shop.name;
@@ -564,7 +681,7 @@ function settings(){
     x.onclick=async()=>{collect();shop.refs.splice(i,1);await saveShop();settings()};
     [n,b,x].forEach(e=>r.appendChild(e));f.appendChild(r);
   });
-  poster();bgRows();lookRows();
+  poster();bgRows();lookRows();contactRows();
 }
 $("srf").onchange=()=>{$("rfbox").hidden=!$("srf").checked};
 $("ab").onclick=async()=>{
@@ -588,7 +705,11 @@ function poster(){
 }
 
 /* stats + export */
-const allCards=async()=>(await getDocs(collection(db,"shops",sid,"cards"))).docs.map(d=>d.data());
+let CA=null;
+const allCards=async()=>{
+  if(!CA||CA.sid!==sid||Date.now()-CA.t>3e5)CA={sid,t:Date.now(),l:(await getDocs(collection(db,"shops",sid,"cards"))).docs.map(d=>d.data())};
+  return CA.l.map(c=>({...c}));
+};
 const topK=(o,n)=>Object.keys(o).filter(k=>o[k]>0).sort((a,b)=>o[b]-o[a]).slice(0,n);
 function sec(h,t,rows){
   h.appendChild(el("h3",null,t));
@@ -635,10 +756,11 @@ $("bkb").onclick=async()=>{
   try{
     const [cards,lr]=await Promise.all([allCards(),getDocs(query(collection(db,"shops",sid,"log"),orderBy("t","desc"),limit(1000)))]);
     const data={v:1,t:Date.now(),shop:{...shop},cards,log:lr.docs.map(d=>d.data())};
-    delete data.shop.owner;
+    delete data.shop.owner;delete data.shop.staff;
     const blob=new Blob([JSON.stringify(data)],{type:"application/json"}),a=document.createElement("a");
     a.href=URL.createObjectURL(blob);a.download="backup-"+new Date().toISOString().slice(0,10)+".json";
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    try{localStorage.setItem("fid_bk_"+sid,Date.now())}catch(e){}$("bn2").hidden=true;
     say("e13","✓ تحمّلت النسخة ("+cards.length+" حرفاء)");
   }catch(e){say("e13","ما نجمناش نعملو النسخة. تثبت من الإنترنت.",1)}
 };
@@ -653,7 +775,7 @@ $("rsf").onchange=async()=>{
     d.cards.forEach(c=>{if(c&&typeof c.code==="string"&&c.code.length===6)ops.push([cref(c.code),c])});
     (d.log||[]).forEach(e=>{if(e&&e.id)ops.push([lref(e.id),e])});
     for(let i=0;i<ops.length;i+=15){const b=writeBatch(db);ops.slice(i,i+15).forEach(o=>b.set(o[0],o[1]));await b.commit()}
-    shop={...d.shop,owner:shop.owner};
+    shop={...d.shop,owner:shop.owner,staff:shop.staff||[]};
     if(!Array.isArray(shop.cat))shop.cat=[];if(!Array.isArray(shop.refs))shop.refs=[];
     await setDoc(sref(),shop);
     say("e13","✓ رجعت النسخة");settings();sizes();applyLook();customers();applyBg(shop.bg);
@@ -836,6 +958,37 @@ $("sem").onclick=async()=>{
   }catch(e){say("e11",errs[e.code]||"ما تبعثش الرابط. تثبت من الإيميل وكلمة المرور.",1)}
 };
 
+/* تنبيهات */
+function banners(){
+  qShowN();
+  const u=auth.currentUser;$("bn1").hidden=staff||!u||u.emailVerified;
+  let t=0;try{t=+localStorage.getItem("fid_bk_"+sid)||0}catch(e){}
+  $("bn2").hidden=staff||Date.now()-t<7*864e5;
+  if(!staff)$("wn").textContent="عدد حسابات العمال: "+(shop.staff||[]).length;
+}
+$("bk2").onclick=()=>$("bkb").click();
+$("vmail").onclick=async()=>{try{await sendEmailVerification(auth.currentUser);say("e19","✓ تبعث. حل الرابط وبعدها اخرج وادخل من جديد.")}catch(e){say("e19",errs[e.code]||"ما تبعثش. عاود.",1)}};
+
+/* حساب العمال */
+$("wadd").onclick=async()=>{
+  const em=$("wem").value.trim().toLowerCase(),pw=$("wpw").value;
+  if(!/^\S+@\S+\.\S+$/.test(em)||pw.length<6){say("e20","اكتب إيميل صحيح وكلمة مرور من 6 أحرف على الأقل",1);return}
+  try{
+    let w;
+    try{w=(await createUserWithEmailAndPassword(auth2,em,pw)).user.uid}
+    catch(e){if(e.code!=="auth/email-already-in-use")throw e;w=(await signInWithEmailAndPassword(auth2,em,pw)).user.uid}
+    await signOut(auth2);
+    if(w===uid){say("e20","هذا إيميلك إنت. اختار إيميل آخر.",1);return}
+    const list=[...new Set([...(shop.staff||[]),w])];
+    await updateDoc(sref(),{staff:list});shop.staff=list;
+    $("wem").value="";$("wpw").value="";banners();say("e20","✓ تزاد العامل. يدخل من نفس الصفحة بالإيميل هذا.");
+  }catch(e){say("e20",errs[e.code]||"ما تزادش. تثبت من القواعد والإنترنت.",1)}
+};
+$("wdel").onclick=async()=>{
+  if(!confirm("تنحّي دخول العمال الكل؟"))return;
+  try{await updateDoc(sref(),{staff:[]});shop.staff=[];banners();say("e20","✓ تنحّاو")}catch(e){say("e20","ما تبدّلش. تثبت من الإنترنت.",1)}
+};
+
 /* فهرس النمر للحرفاء القدام */
 $("phb").onclick=async()=>{
   say("e14","جاري التحديث...");
@@ -856,7 +1009,7 @@ const rnd6=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return Arra
 $("rcm").onclick=async()=>{
   say("e15","جاري التحديث...");
   try{
-    const cards=await allCards();
+    CA=null;const cards=await allCards();
     const byCode={},rcs=new Set(),chg=new Set(),fresh=new Set();
     cards.forEach(c=>{byCode[c.code]=c;if(c.rc)rcs.add(c.rc)});
     cards.forEach(c=>{if(!c.rc){let r;do{r=rnd6()}while(rcs.has(r)||byCode[r]);c.rc=r;rcs.add(r);chg.add(c.code);fresh.add(c.code)}});
@@ -868,7 +1021,7 @@ $("rcm").onclick=async()=>{
     const list=cards.filter(c=>chg.has(c.code));
     for(let k=0;k<list.length;k+=7){
       const b=writeBatch(db);
-      list.slice(k,k+7).forEach(c=>{b.set(cref(c.code),c);if(fresh.has(c.code))b.set(doc(db,"shops",sid,"refcodes",c.rc),{t:Date.now()})});
+      list.slice(k,k+7).forEach(c=>{b.update(cref(c.code),{rc:c.rc,ref:c.ref||"",rp:c.rp||{}});if(fresh.has(c.code))b.set(doc(db,"shops",sid,"refcodes",c.rc),{t:Date.now()})});
       await b.commit();
     }
     say("e15","✓ تحدّث ("+list.length+" حرفاء)");

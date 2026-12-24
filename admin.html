@@ -71,7 +71,12 @@ import {getFirestore,doc,setDoc,getDocs,deleteDoc,updateDoc,collection} from "ht
 if(/^https?:$/.test(location.protocol))document.getElementById("boot").hidden=true;
 const cfg={apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6"};
 // تطبيق باسم خاص: جلسة المزوّد منفصلة على جلسة صفحات المحلات (owner/index) في نفس المتصفح
-const app=initializeApp(cfg,"admin"),auth=getAuth(app),db=getFirestore(app);
+// حماية من التسجيل الوهمي: حط هنا مفتاح reCAPTCHA v3 الخاص بـ App Check (فارغ = معطلة)
+const APPCHECK_KEY="";
+async function guard(a){if(!APPCHECK_KEY)return;try{const m=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js");m.initializeAppCheck(a,{provider:new m.ReCaptchaV3Provider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true})}catch(e){}}
+const app=initializeApp(cfg,"admin");
+await guard(app);
+const auth=getAuth(app),db=getFirestore(app);
 const auth2=getAuth(initializeApp(cfg,"second"));
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};

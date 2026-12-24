@@ -98,6 +98,7 @@ body[data-frame="glow"] .box,body[data-frame="glow"] .card{border-color:var(--go
   <label data-i="l_code"></label><input id="rc" maxlength="6" autocapitalize="characters">
   <button class="btn alt" id="rcb" data-i="b_open"></button>
   <div class="hint" data-i="forgot"></div>
+  <a id="fwa" class="btn alt" target="_blank" rel="noopener" data-i="b_fwa" hidden></a>
   <div class="msg err" id="e2"></div>
 </div>
 
@@ -113,13 +114,24 @@ body[data-frame="glow"] .box,body[data-frame="glow"] .card{border-color:var(--go
   <button class="btn alt" id="out" data-i="b_out"></button>
   </div>
 </div>
+<div id="soc" class="box" hidden><h3 data-i="soc_h"></h3>
+  <a id="stel" class="btn alt" hidden></a>
+  <a id="sfb" class="btn alt" target="_blank" rel="noopener" hidden>📘 Facebook</a>
+  <a id="sig" class="btn alt" target="_blank" rel="noopener" hidden>📸 Instagram</a>
+</div>
 </main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,doc,getDoc,setDoc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 if(/^https?:$/.test(location.protocol))document.getElementById("boot").hidden=true;
-const db=getFirestore(initializeApp({apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6"}));
+// حماية من التسجيل الوهمي: حط هنا مفتاح reCAPTCHA v3 الخاص بـ App Check (فارغ = معطلة)
+const APPCHECK_KEY="";
+async function guard(a){if(!APPCHECK_KEY)return;try{const m=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js");m.initializeAppCheck(a,{provider:new m.ReCaptchaV3Provider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true})}catch(e){}}
+const APP=initializeApp({apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6"});
+await guard(APP);
+const db=initializeFirestore(APP,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 const $=i=>document.getElementById(i);
 const AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const rnd=n=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return Array.from(a,x=>AL[x%AL.length]).join("")};
@@ -128,7 +140,7 @@ const dt=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,"0")+"/"+
 
 /* languages */
 const I={
-ar:{ttl:"كارت الفيديلتي",nos_t:"ما لقيناش المحل.",nos_h:"سكاني الـ QR الي معلّق في المحل باش تحل صفحة الكارت متاعك.",
+ar:{b_fwa:"💬 كلّم المحل على واتساب",soc_h:"تابعنا وكلمنا",ttl:"كارت الفيديلتي",nos_t:"ما لقيناش المحل.",nos_h:"سكاني الـ QR الي معلّق في المحل باش تحل صفحة الكارت متاعك.",
 reg_h:"اعمل كارتك",l_name:"الاسم",p_name:"مثال: سامي",l_phone:"نمرة التليفون (8 أرقام)",l_bd:"تاريخ الميلاد (اختياري، نخزنو اليوم والشهر برك)",
 l_ref:"كود الإحالة متاع صاحبك الي عرّفك (اختياري)",
 consent:"أوافق على أن المحل يحفظ اسمي ونمرة تليفوني (وتاريخ ميلادي إن كتبتو) لتسيير الفيديلتي وإرسال عروض بالواتساب أو SMS. نجم نطلب حذف بياناتي أو إيقاف الرسائل في أي وقت من المحل.",
@@ -139,7 +151,7 @@ e_gen:"صار مشكل. عاود مرة أخرى.",e_susp:"التسجيل موق
 shop:"المحل",mr:"كود الإحالة متاعك (هذا الي تعطيه لأصحابك):",gift:"هدية",free:"مجانا",ask:" — اطلبها من البايع",
 h_prod:"المنتجات والمكافآت",nore:"(بلا مكافأة)",win:"وتربح",cur:"د",h_cat:"العطور المتوفرة",men:"رجالي",women:"نسائي",special:"سعر خاص:",
 h_ref:"الإحالة",refd:"كل صديق جديد يعمل أول شراء (أي منتج) يتحسب ليك نقطة.",refn:n=>"🤝 أصحابك الي جبتهم: "+n,reft:(c,r,n)=>c+" أصدقاء ← "+r+" ("+Math.min(n,c)+"/"+c+")",refmsg:(n,o,l,x)=>"🎉 عندك "+n+" أصدقاء! تنجم تهز في المحل: "+o+"، ولا تكمل: باقيلك "+l+" باش تهز "+x+". هدية وحدة برك، والعداد يرجع لصفر بعدها.",refmax:(n,o)=>"🎉 عندك "+n+" أصدقاء! تنجم تهز في المحل: "+o+". هدية وحدة برك، والعداد يرجع لصفر بعدها.",h_hist:"آخر مشترياتي",arrow:"←",tab_card:"💳 كارتي",tab_perf:"🧴 العطور",perf_empty:"ما فماش عطور مسجلة توا.",special_note:"سعر خاص"},
-fr:{ttl:"Carte de fidélité",nos_t:"Boutique introuvable.",nos_h:"Scannez le QR affiché en boutique pour ouvrir votre carte.",
+fr:{b_fwa:"💬 Écrire à la boutique sur WhatsApp",soc_h:"Suivez-nous et contactez-nous",ttl:"Carte de fidélité",nos_t:"Boutique introuvable.",nos_h:"Scannez le QR affiché en boutique pour ouvrir votre carte.",
 reg_h:"Créez votre carte",l_name:"Nom",p_name:"Ex : Sami",l_phone:"Numéro de téléphone (8 chiffres)",l_bd:"Date de naissance (facultatif, seuls le jour et le mois sont gardés)",
 l_ref:"Code de parrainage de votre ami (facultatif)",
 consent:"J'accepte que la boutique conserve mon nom et mon numéro de téléphone (et ma date de naissance si je la renseigne) pour gérer le programme de fidélité et m'envoyer des offres par WhatsApp ou SMS. Je peux demander la suppression de mes données ou l'arrêt des messages à tout moment auprès de la boutique.",
@@ -185,6 +197,18 @@ function drawAnn(){
   w.hidden=!ok;if(ok)w.href=shop.wch;
 }
 
+function drawSoc(){
+  if(!shop)return;
+  const tel=/^\d{8}$/.test(shop.tel||"")?shop.tel:"";
+  const fb=/^https:\/\/((www|m|web)\.)?(facebook\.com|fb\.com|fb\.me)\//i.test(shop.fb||"")?shop.fb:"";
+  const ig=/^https:\/\/instagram\.com\//i.test(shop.ig||"")?shop.ig:"";
+  const a=$("stel");a.hidden=!tel;if(tel){a.href="tel:+216"+tel;a.textContent="📞 "+tel}
+  $("sfb").hidden=!fb;if(fb)$("sfb").href=fb;
+  $("sig").hidden=!ig;if(ig)$("sig").href=ig;
+  $("soc").hidden=!(tel||fb||ig);
+  const w=$("fwa");w.hidden=!tel;
+  if(tel)w.href="https://wa.me/216"+tel+"?text="+encodeURIComponent((LG==="fr"?"Bonjour, j'ai un problème avec ma carte de fidélité ":"مرحبا، عندي مشكل في كارت الفيديلتي متاع ")+shop.name);
+}
 function bar(w,v,m){const b=el("div","bar"),i=el("i");i.style.width=Math.min(100,v/m*100)+"%";b.appendChild(i);w.appendChild(b)}
 
 function applyLang(){
@@ -199,7 +223,7 @@ $("lar").onclick=()=>{LG="ar";try{localStorage.setItem("fid_lang","ar")}catch(e)
 $("lfr").onclick=()=>{LG="fr";try{localStorage.setItem("fid_lang","fr")}catch(e){}applyLang()};
 
 function draw(){
-  drawAnn();drawRef();
+  drawAnn();drawRef();drawSoc();
   if(!shop||!card)return;
   const A=t("arrow"),cu=t("cur");
   $("ms").textContent=shop.name||t("shop");$("mn").textContent=card.name;$("mc").textContent=card.code;
@@ -239,7 +263,7 @@ function draw(){
 function watch(code){
   if(unsub)unsub();
   unsub=onSnapshot(cref(code),d=>{
-    if(!d.exists()){card=null;try{localStorage.removeItem(CK())}catch(e){}$("mine").hidden=true;$("reg").hidden=false;return}
+    if(!d.exists()){if(d.metadata.fromCache)return;card=null;try{localStorage.removeItem(CK())}catch(e){}$("mine").hidden=true;$("reg").hidden=false;return}
     card=d.data();$("reg").hidden=true;$("mine").hidden=false;draw();
   },()=>{say("e1","e_card")});
 }
