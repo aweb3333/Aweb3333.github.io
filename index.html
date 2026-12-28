@@ -71,6 +71,11 @@ body[data-frame="glow"] .box,body[data-frame="glow"] .card{border-color:var(--go
 @supports (background:color-mix(in srgb,red 50%,transparent)){
 .box{background:color-mix(in srgb,var(--card) var(--boxo,100%),transparent)}
 .card{background:linear-gradient(135deg,color-mix(in srgb,#3a2a18 var(--boxo,100%),transparent),color-mix(in srgb,#8a6325 var(--boxo,100%),transparent))}}
+.stamps{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 14px}
+.stamps span{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;border:2px dashed rgba(245,213,138,.6);color:transparent;text-shadow:0 0 0 rgba(245,213,138,.35)}
+.stamps span.on{background:#fff6e0;border:2px solid #f5d58a;box-shadow:inset 0 0 0 2px #8a6325;transform:rotate(-10deg);color:#3a2a18;text-shadow:none}
+.stamps span.on:nth-child(even){transform:rotate(8deg)}
+.stamps span.gf{color:#fff;text-shadow:none;border-style:solid}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -222,6 +227,14 @@ function applyLang(){
 $("lar").onclick=()=>{LG="ar";try{localStorage.setItem("fid_lang","ar")}catch(e){}applyLang()};
 $("lfr").onclick=()=>{LG="fr";try{localStorage.setItem("fid_lang","fr")}catch(e){}applyLang()};
 
+/* التامبونات: شكلها على حسب نشاط المحل */
+const STAMP={perfume:"🌸",cafe:"☕",games:"🎮",barber:"💈",gym:"🏋️",other:"⭐"};
+function stamps(w,v,n){
+  if(n>30){bar(w,v,n);return}
+  const icon=shop.em||STAMP[shop.type]||"⭐",row=el("div","stamps");
+  for(let i=0;i<n;i++)row.appendChild(el("span",i<v?"on":i===n-1?"gf":"",i===n-1&&i>=v?"🎁":icon));
+  w.appendChild(row);
+}
 function draw(){
   drawAnn();drawRef();drawSoc();
   if(!shop||!card)return;
@@ -236,7 +249,7 @@ function draw(){
   shop.items.forEach(it=>{
     const w=el("div","it"),v=card.st[it.id]||0;
     w.appendChild(el("div",null,it.name+" · "+it.price+" "+cu+(it.n>0?" "+A+" "+v+"/"+it.n+" "+t("win")+" "+rt(it.r):" "+t("nore"))));
-    if(it.n>0)bar(w,v,it.n);pg.appendChild(w);
+    if(it.n>0)stamps(w,v,it.n);pg.appendChild(w);
   });
   if(refOnC()){
     pg.appendChild(el("h4",null,t("h_ref")));
