@@ -213,7 +213,7 @@ label.ck{display:flex;align-items:center;gap:8px}
       <button class="btn" id="wadd">زيد عامل</button>
       <button class="btn alt" id="wdel">نحّي دخول العمال الكل</button>
       <div class="hint" id="wn"></div><div class="msg" id="e20"></div></div>
-    <div class="box"><h3>التحقق بخطوتين</h3><div id="mfa"></div></div>
+    <div class="box" id="mfab" hidden><h3>التحقق بخطوتين</h3><div id="mfa"></div></div>
     <div class="box"><h3>حسابي</h3>
       <label>كلمة المرور الحالية (لازمة للتبديل)</label><input id="cpw" type="password" autocomplete="current-password">
       <h3>كلمة مرور جديدة</h3>
@@ -269,6 +269,7 @@ label.ck{display:flex;align-items:center;gap:8px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {solve,mfaUI} from "./mfa.js";
+import {multiFactor} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,EmailAuthProvider,reauthenticateWithCredential,sendEmailVerification,updatePassword,verifyBeforeUpdateEmail,createUserWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,getDocs,collection,query,where,orderBy,limit,writeBatch,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -349,7 +350,7 @@ onAuthStateChanged(auth,async u=>{
   if(!shop.owner){$("auth").hidden=true;$("panel").hidden=true;$("setup").hidden=false;return}
   $("setup").hidden=true;
   $("auth").hidden=true;$("panel").hidden=false;$("who").textContent=staff?"حساب عامل":"لوحة صاحب المحل";["s3","s4","s5"].forEach(i=>$(i).hidden=staff);applyBg(shop.bg);document.body.classList.remove("login");
-  $("ttl").textContent=E()+" "+shop.name;sub(1);if(!staff){settings();mfaUI(auth,$("mfa"))}sizes();customers();banners();flush();
+  $("ttl").textContent=E()+" "+shop.name;sub(1);if(!staff){settings();$("mfab").hidden=!(auth.currentUser&&multiFactor(auth.currentUser).enrolledFactors.length);if(!$("mfab").hidden)mfaUI(auth,$("mfa"))}sizes();customers();banners();flush();
   if(SUPPORT){$("spb").hidden=false;$("spa").href="https://wa.me/"+SUPPORT+"?text="+encodeURIComponent("مرحبا، عندي مشكل في كارت الفيديلتي. المحل: "+shop.name)}
 });
 
