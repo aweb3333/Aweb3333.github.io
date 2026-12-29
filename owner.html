@@ -88,6 +88,10 @@ label.ck{display:flex;align-items:center;gap:8px}
 .frm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
 .frm button{padding:10px 2px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font:inherit;font-size:13px;cursor:pointer}
 .frm button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.stamps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 10px}
+.stamps span{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;border:2px dashed var(--gold);color:transparent;text-shadow:0 0 0 rgba(184,137,58,.35)}
+.stamps span.on{background:#fff6e0;border-style:solid;color:#3a2a18;text-shadow:none;transform:rotate(-9deg)}
+.stamps span.gf{border-style:solid;color:var(--ink);text-shadow:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -191,18 +195,8 @@ label.ck{display:flex;align-items:center;gap:8px}
       <button class="btn ok" id="bks" hidden>📤 ابعث النسخة لـ Google Drive</button>
       <button class="btn alt" id="rsb">استرجاع من نسخة</button>
       <div class="msg" id="e13"></div>
-      <h3>تنظيف الكارتات الوهمية</h3>
-      <p class="hint" style="margin-top:0">يحذف الكارتات الي ما تأكدتش نمرتها، ما شرات شي، وعندها أكثر من 30 يوم.</p>
-      <button class="btn alt err" id="fkb">🧹 لوّج على الكارتات الوهمية</button>
-      <div class="msg" id="e21"></div>
-      <h3>فهرس النمر</h3>
-      <p class="hint" style="margin-top:0">للحرفاء المسجلين قبل التحديث. اضغطها مرة وحدة باش النمرة الواحدة ما تتسجلش مرتين.</p>
-      <button class="btn alt" id="phb">تحديث فهرس النمر</button>
-      <div class="msg" id="e14"></div>
-      <h3>كود الإحالة الجديد</h3>
-      <p class="hint" style="margin-top:0">للحرفاء المسجلين قبل التحديث. تضغطها مرة وحدة: كل حريف ياخو كود إحالة خاص بيه، منفصل على كود الكارت.</p>
-      <button class="btn alt" id="rcm">تفعيل كود الإحالة للحرفاء القدام</button>
-      <div class="msg" id="e15"></div></div>
+      <p class="hint">🧹 الكارتات الوهمية وفهرس النمر وكود الإحالة يتصلحو وحدهم، ما يلزمك تعمل شي.</p>
+      <div class="msg" id="e21"></div></div>
     <div class="box" id="spb" hidden><h3>الدعم</h3>
       <p class="hint" style="margin-top:0">عندك مشكل ولا الصفحة ما تخدمش؟ ابعثلنا.</p>
       <a class="btn ok" id="spa" target="_blank" rel="noopener">💬 كلّم الدعم على واتساب</a></div>
@@ -271,7 +265,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {solve,mfaUI} from "./mfa.js";
 import {multiFactor} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,EmailAuthProvider,reauthenticateWithCredential,sendEmailVerification,updatePassword,verifyBeforeUpdateEmail,createUserWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,getDocs,collection,query,where,orderBy,limit,writeBatch,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,getDocs,collection,query,where,orderBy,limit,writeBatch,runTransaction,getDocsFromServer} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 if(/^https?:$/.test(location.protocol))document.getElementById("boot").hidden=true;
 const app=initializeApp({apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6"});
@@ -287,7 +281,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const say=(id,t,bad)=>{const e=$(id);e.textContent=t;e.className="msg"+(bad?" err":"")};
 const z2=n=>String(n).padStart(2,"0");
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const SUPPORT=""; // رقم واتساب الدعم بصيغة دولية، مثال: 21620123456
+const SUPPORT="21652019593"; // رقم واتساب الدعم بصيغة دولية، مثال: 21620123456
 
 let uid=null,sid=null,shop=null,cur=null,busy=false,staff=false;
 const sref=()=>doc(db,"shops",sid);
@@ -350,7 +344,7 @@ onAuthStateChanged(auth,async u=>{
   if(!shop.owner){$("auth").hidden=true;$("panel").hidden=true;$("setup").hidden=false;return}
   $("setup").hidden=true;
   $("auth").hidden=true;$("panel").hidden=false;$("who").textContent=staff?"حساب عامل":"لوحة صاحب المحل";["s3","s4","s5"].forEach(i=>$(i).hidden=staff);applyBg(shop.bg);document.body.classList.remove("login");
-  $("ttl").textContent=E()+" "+shop.name;sub(1);if(!staff){settings();$("mfab").hidden=!(auth.currentUser&&multiFactor(auth.currentUser).enrolledFactors.length);if(!$("mfab").hidden)mfaUI(auth,$("mfa"))}sizes();customers();banners();flush();
+  $("ttl").textContent=E()+" "+shop.name;sub(1);if(!staff){settings();$("mfab").hidden=!(auth.currentUser&&multiFactor(auth.currentUser).enrolledFactors.length);if(!$("mfab").hidden)mfaUI(auth,$("mfa"))}sizes();customers();banners();flush().then(autoCare);
   if(SUPPORT){$("spb").hidden=false;$("spa").href="https://wa.me/"+SUPPORT+"?text="+encodeURIComponent("مرحبا، عندي مشكل في كارت الفيديلتي. المحل: "+shop.name)}
 });
 
@@ -417,11 +411,24 @@ function sizes(){
   const h=$("sb");h.textContent="";
   shop.items.forEach(it=>{const b=el("button",null,it.name+" · "+it.price+" د");b.disabled=busy;b.onclick=()=>sell(it.id);h.appendChild(b)});
 }
+const STAMP={perfume:"🌸",cafe:"☕",games:"🎮",barber:"💈",gym:"🏋️",other:"⭐"};
+function stampsBox(c){
+  const h=el("div");
+  shop.items.filter(it=>it.n>0).forEach(it=>{
+    const v=(c.st||{})[it.id]||0;h.appendChild(el("div","hint",it.name+" · "+v+"/"+it.n));
+    if(it.n>30)return;
+    const row=el("div","stamps"),icon=shop.em||STAMP[shop.type]||"⭐";
+    for(let i=0;i<it.n;i++)row.appendChild(el("span",i<v?"on":i===it.n-1?"gf":"",i===it.n-1&&i>=v?"🎁":icon));
+    h.appendChild(row);
+  });
+  return h;
+}
 async function info(){
   const pq=$("pq");pq.textContent="";
   try{cur=await findCard()}catch(e){cur=null}
   if(!cur){$("ci").textContent="";return}
   $("ci").textContent="الحريف: "+cur.name+" · "+(cur.buys||0)+" مشتريات";
+  pq.appendChild(stampsBox(cur));
   const byPh=/^\d{8}$/.test($("sp").value.trim());
   if(cur.pend.length&&byPh)pq.appendChild(el("div","hint","🎁 عندو "+cur.pend.length+" هدية معلقة. للتسليم لازم الحريف يوري الـ QR ولا كود كارتو (إذا نساه، ابعثلو الكود بالواتساب تحت)."));
   else cur.pend.forEach((r,j)=>{const b=el("button","btn ok","اعطي "+rt(r));b.onclick=()=>gift(j);pq.appendChild(b)});
@@ -1004,60 +1011,49 @@ $("wdel").onclick=async()=>{
   try{await updateDoc(sref(),{staff:[]});shop.staff=[];banners();say("e20","✓ تنحّاو")}catch(e){say("e20","ما تبدّلش. تثبت من الإنترنت.",1)}
 };
 
-/* حذف الكارتات الوهمية */
-$("fkb").onclick=async()=>{
-  say("e21","جاري البحث...");
-  try{
-    CA=null;const l=(await allCards()).filter(c=>!c.vf&&!(c.buys>0)&&!(c.pend||[]).length&&!rN(c)&&c.t<Date.now()-30*864e5);
-    if(!l.length){say("e21","ما فماش كارتات وهمية");return}
-    if(!confirm("لقينا "+l.length+" كارت:\n"+l.slice(0,10).map(c=>c.name+" · "+c.phone).join("\n")+(l.length>10?"\n...":"")+"\n\nتحذفهم؟")){say("e21","");return}
-    for(let k=0;k<l.length;k+=5){
-      const b=writeBatch(db);
-      l.slice(k,k+5).forEach(c=>{b.delete(cref(c.code));if(/^\d{8}$/.test(c.phone||""))b.delete(doc(db,"shops",sid,"phones",c.phone));if(c.rc)b.delete(doc(db,"shops",sid,"refcodes",c.rc))});
-      await b.commit();
-    }
-    CA=null;say("e21","✓ تحذفو "+l.length);customers();
-  }catch(e){say("e21","ما تمّش. تثبت من الإنترنت.",1)}
-};
-
-/* فهرس النمر للحرفاء القدام */
-$("phb").onclick=async()=>{
-  say("e14","جاري التحديث...");
-  try{
-    const cards=await allCards();
-    for(let k=0;k<cards.length;k+=15){
-      const b=writeBatch(db);
-      cards.slice(k,k+15).forEach(c=>{if(/^\d{8}$/.test(c.phone||""))b.set(doc(db,"shops",sid,"phones",c.phone),{t:Date.now()})});
-      await b.commit();
-    }
-    say("e14","✓ تحدّث الفهرس ("+cards.length+" حرفاء)");
-  }catch(e){say("e14","ما تحدّثش. تثبت من القواعد والإنترنت.",1)}
-};
-
-/* كود الإحالة للحرفاء القدام + تحويل الإحالات القديمة */
+/* صيانة أوتوماتيكية: فهرس النمر وكود الإحالة مرة وحدة، وتنظيف الوهمية مرة في الأسبوع */
 const AL6="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const rnd6=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return Array.from(a,x=>AL6[x%32]).join("")};
-$("rcm").onclick=async()=>{
-  say("e15","جاري التحديث...");
-  try{
-    CA=null;const cards=await allCards();
-    const byCode={},rcs=new Set(),chg=new Set(),fresh=new Set();
-    cards.forEach(c=>{byCode[c.code]=c;if(c.rc)rcs.add(c.rc)});
-    cards.forEach(c=>{if(!c.rc){let r;do{r=rnd6()}while(rcs.has(r)||byCode[r]);c.rc=r;rcs.add(r);chg.add(c.code);fresh.add(c.code)}});
-    cards.forEach(c=>{
-      if(c.ref&&byCode[c.ref]&&!rcs.has(c.ref)){c.ref=byCode[c.ref].rc;chg.add(c.code)}
-      const rp=c.rp||{};
-      Object.keys(rp).forEach(k=>{rp[k]=(rp[k]||[]).map(x=>{if(byCode[x]&&!rcs.has(x)){chg.add(c.code);return byCode[x].rc}return x})});
-    });
-    const list=cards.filter(c=>chg.has(c.code));
-    for(let k=0;k<list.length;k+=7){
-      const b=writeBatch(db);
-      list.slice(k,k+7).forEach(c=>{b.update(cref(c.code),{rc:c.rc,ref:c.ref||"",rp:c.rp||{}});if(fresh.has(c.code))b.set(doc(db,"shops",sid,"refcodes",c.rc),{t:Date.now()})});
-      await b.commit();
-    }
-    say("e15","✓ تحدّث ("+list.length+" حرفاء)");
-  }catch(e){say("e15","ما تحدّثش. تثبت من القواعد والإنترنت.",1)}
-};
+const serverCards=async()=>(await getDocsFromServer(collection(db,"shops",sid,"cards"))).docs.map(d=>d.data());
+async function migrate(){
+  const cards=await serverCards();
+  for(let k=0;k<cards.length;k+=15){
+    const b=writeBatch(db);
+    cards.slice(k,k+15).forEach(c=>{if(/^\d{8}$/.test(c.phone||""))b.set(doc(db,"shops",sid,"phones",c.phone),{t:Date.now()})});
+    await b.commit();
+  }
+  const byCode={},rcs=new Set(),chg=new Set(),fresh=new Set();
+  cards.forEach(c=>{byCode[c.code]=c;if(c.rc)rcs.add(c.rc)});
+  cards.forEach(c=>{if(!c.rc){let r;do{r=rnd6()}while(rcs.has(r)||byCode[r]);c.rc=r;rcs.add(r);chg.add(c.code);fresh.add(c.code)}});
+  cards.forEach(c=>{
+    if(c.ref&&byCode[c.ref]&&!rcs.has(c.ref)){c.ref=byCode[c.ref].rc;chg.add(c.code)}
+    const rp=c.rp||{};
+    Object.keys(rp).forEach(k=>{rp[k]=(rp[k]||[]).map(x=>{if(byCode[x]&&!rcs.has(x)){chg.add(c.code);return byCode[x].rc}return x})});
+  });
+  const list=cards.filter(c=>chg.has(c.code));
+  for(let k=0;k<list.length;k+=7){
+    const b=writeBatch(db);
+    list.slice(k,k+7).forEach(c=>{b.update(cref(c.code),{rc:c.rc,ref:c.ref||"",rp:c.rp||{}});if(fresh.has(c.code))b.set(doc(db,"shops",sid,"refcodes",c.rc),{t:Date.now()})});
+    await b.commit();
+  }
+  await updateDoc(sref(),{mig:1});shop.mig=1;
+}
+async function cleanFake(){
+  const key="fid_fk_"+sid;let last=0;try{last=+localStorage.getItem(key)||0}catch(e){}
+  if(Date.now()-last<7*864e5||qGet().length)return;
+  const l=(await serverCards()).filter(c=>!c.vf&&!(c.buys>0)&&!(c.pend||[]).length&&!(c.hist||[]).length&&!rN(c)&&c.t<Date.now()-30*864e5);
+  for(let k=0;k<l.length;k+=5){
+    const b=writeBatch(db);
+    l.slice(k,k+5).forEach(c=>{b.delete(cref(c.code));if(/^\d{8}$/.test(c.phone||""))b.delete(doc(db,"shops",sid,"phones",c.phone));if(c.rc)b.delete(doc(db,"shops",sid,"refcodes",c.rc))});
+    await b.commit();
+  }
+  try{localStorage.setItem(key,Date.now())}catch(e){}
+  if(l.length){CA=null;say("e21","🧹 تنحّاو "+l.length+" كارت وهمية");customers()}
+}
+async function autoCare(){
+  if(staff||!shop||!navigator.onLine)return;
+  try{if(!shop.mig)await migrate();await cleanFake()}catch(e){} // إذا ما نجحش يعاود في الدخول الجاي
+}
 
 /* إعلان لكل الحرفاء + قناة واتساب */
 const WCHOK=u=>typeof u==="string"&&/^https:\/\/((www\.)?whatsapp\.com\/|chat\.whatsapp\.com\/|wa\.me\/)/.test(u);
