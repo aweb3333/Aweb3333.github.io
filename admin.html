@@ -133,6 +133,23 @@ onAuthStateChanged(auth,u=>{
 });
 
 /* message + buttons */
+const TERMS=`السلام عليكم، هاذي شروط كارت الفيديليتي:
+• أول اسبوعين تجربة بلاش.
+• من بعد، اشتراك 30 د كل 3 شهور، تتخلص من قبل.
+• الدعم وتصليح الأعطاب داخلين في الاشتراك.
+• كل ميزة جديدة تطلبها نتفاهمو على سومها قبل.
+• الخدمة بالإنترنت وتنجم تقص ساعات، وما نضمنش أنها تقعد للأبد.
+• نمر الحرفاء تستعملهم لحانوتك برك.
+• حافظ على كلمة المرور، والعمال عندهم حساباتهم.
+• ما نتحملش خسارة البيع ولا غلط العمال في تسجيل النقاط.
+• ننجم نوقف المحل إذا ما خلصتش ولا صار غش.
+• تنجم توقف وقت ما تحب. الفلوس المدفوعة ما ترجعش، إلا إذا أنا وقفت الخدمة، نرجعلك حق المدة الباقية.
+موافق؟`;
+function termsBtn(ph){
+  const a=el("a","btn alt","📄 ابعث الشروط (الاتفاقية)");
+  a.href="https://wa.me/"+(ph?"216"+ph:"")+"?text="+encodeURIComponent(TERMS);a.target="_blank";a.rel="noopener";
+  return a;
+}
 function msgText(name,e,p){
   return "مرحبا 🌸 هذا رابط تفعيل كارت الفيديلتي متاع «"+name+"»:\n"+actLink(e,p)+
     "\n\nحل الرابط واختار إيميلك وكلمة مرورك. الرابط يخدم مرة وحدة، ما تشاركوش مع أحد.";
@@ -143,7 +160,7 @@ function actions(box,name,ph,e,p){
   a.href="https://wa.me/"+(ph?"216"+ph:"")+"?text="+encodeURIComponent(t);a.target="_blank";a.rel="noopener";
   const c=el("button","btn alt","📋 انسخ الرسالة");
   c.onclick=async()=>{try{await navigator.clipboard.writeText(t);c.textContent="✓ تنسخت"}catch(x){window.prompt("انسخ الرسالة:",t)}};
-  box.appendChild(a);box.appendChild(c);
+  box.appendChild(a);box.appendChild(c);box.appendChild(termsBtn(ph));
 }
 function showRes(name,ph,e,p){
   const h=$("res");h.textContent="";
@@ -204,6 +221,7 @@ async function list(){
         tg.onclick=()=>toggle(s.id,s.name,s.active===false);
         w.appendChild(tg);
         w.appendChild(lk);
+        w.appendChild(termsBtn(pv[s.id]&&pv[s.id].ph));
       }else if(pv[s.id]){
         actions(w,s.name,pv[s.id].ph,pv[s.id].email,pv[s.id].pw);
         w.appendChild(lk);
