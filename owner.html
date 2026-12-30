@@ -268,10 +268,10 @@ import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,EmailAuthP
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,getDocs,collection,query,where,orderBy,limit,writeBatch,runTransaction,getDocsFromServer} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 if(/^https?:$/.test(location.protocol))document.getElementById("boot").hidden=true;
-const app=initializeApp({apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6"});
-// حماية من التسجيل الوهمي: حط هنا مفتاح reCAPTCHA v3 الخاص بـ App Check (فارغ = معطلة)
-const APPCHECK_KEY="6Le4nFQuAAAAAMH4t5E8d5no_Yvu3-CphKPrheem";
-async function guard(a){if(!APPCHECK_KEY)return;try{const m=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js");m.initializeAppCheck(a,{provider:new m.ReCaptchaV3Provider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true})}catch(e){}}
+const app=initializeApp({apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6",appId:"1:352773136115:web:de3ca82074bde77dad6186"});
+// حماية من التسجيل الوهمي: حط هنا مفتاح reCAPTCHA Enterprise الخاص بـ App Check (فارغ = معطلة)
+const APPCHECK_KEY="6Lc1m1QuAAAAAJEAdQrLo2MX7Hb81oOopOORNXiO";
+async function guard(a){if(!APPCHECK_KEY)return;try{const m=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js");m.initializeAppCheck(a,{provider:new m.ReCaptchaEnterpriseProvider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true})}catch(e){}}
 await guard(app);
 const auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
