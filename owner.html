@@ -483,6 +483,7 @@ async function info(){
   const fc=el("a","btn alt","📲 ابعث الكود للحريف (واتساب)");
   fc.href=wa(cur.phone,"مرحبا "+cur.name+"، كود كارتك في "+shop.name+" هو: "+cur.code+". احتفظ بيه باش تفتح كارتك من أي تليفون.");
   fc.target="_blank";fc.rel="noopener";pq.appendChild(fc);
+  pq.appendChild(smsBtn(cur.phone,"مرحبا "+cur.name+"، كود كارتك في "+shop.name+" هو: "+cur.code,"✉️ ابعث الكود بـ SMS"));
   if(!cur.vf){
     const w=el("div","hint","⚠ النمرة ما تأكدتش بعد. الكود المنتظر في رد الحريف: "+cur.code);
     const a=el("a","btn alt","📲 ابعث رسالة تأكيد (واتساب)");
@@ -490,7 +491,9 @@ async function info(){
     a.target="_blank";a.rel="noopener";
     const v=el("button","btn ok","✓ النمرة صحيحة (الحريف ردّ بالكود)");
     v.onclick=async()=>{cur.vf=true;try{await updateDoc(cref(cur.code),{vf:true});CA=null;say("e3","✓ النمرة تأكدت")}catch(e){say("e3","ما تسجلتش. عاود.",1)}info();customers()};
-    pq.appendChild(w);pq.appendChild(a);pq.appendChild(v);
+    pq.appendChild(w);pq.appendChild(a);
+    pq.appendChild(smsBtn(cur.phone,"مرحبا "+cur.name+"، باش نأكدو نمرتك لكارت "+shop.name+": ردّ علينا بكود كارتك (6 أحرف).","✉️ ابعث رسالة تأكيد بـ SMS"));
+    pq.appendChild(v);
   }
   if(!staff){const d=el("button","btn alt err","🗑 حذف الحريف");const c=cur;d.onclick=()=>delCard(c);pq.appendChild(d)}
 }
@@ -874,6 +877,8 @@ const bwTxt=()=>pch()==="sms"?"📩 SMS للكل (حريف بحريف)":"📲 و
 function setLnk(a,p,t){if(pch()==="sms"){a.href=smsLink(p,t);a.removeAttribute("target")}else{a.href=wa(p,t);a.target="_blank";a.rel="noopener"}}
 try{$("pch").value=localStorage.getItem("fid_pch")||"sms"}catch(e){}
 const wa=(p,t)=>"https://wa.me/216"+p+"?text="+encodeURIComponent(t);
+// SMS من تليفون صاحب المحل (برصيدو)
+const smsBtn=(p,t,label)=>{const a=el("a","btn alt",label);a.href="sms:+216"+p+"?&body="+encodeURIComponent(t);return a};
 async function pmBuild(){
   const h=$("pm");h.textContent="جاري التحميل...";
   try{CARDS=await allCards()}catch(e){h.textContent="ما نجمناش نجيبو الحرفاء. تثبت من الإنترنت.";return}
