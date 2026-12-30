@@ -75,6 +75,8 @@ body[data-frame="glow"] .box,body[data-frame="glow"] .card{border-color:var(--go
 .stamps span{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;border:2px dashed rgba(245,213,138,.6);color:transparent;text-shadow:0 0 0 rgba(245,213,138,.35)}
 .stamps span.on{background:#fff6e0;border:2px solid #f5d58a;box-shadow:inset 0 0 0 2px #8a6325;transform:rotate(-10deg);color:#3a2a18;text-shadow:none}
 .stamps span.on:nth-child(even){transform:rotate(8deg)}
+.stamps img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.stamps span:not(.on) img{opacity:.3;filter:grayscale(1)}
 .stamps span.gf{color:#fff;text-shadow:none;border-style:solid}
 [hidden]{display:none!important}
 </style>
@@ -150,7 +152,7 @@ reg_h:"اعمل كارتك",l_name:"الاسم",p_name:"مثال: سامي",l_ph
 l_ref:"كود الإحالة متاع صاحبك الي عرّفك (اختياري)",
 consent:"أوافق على أن المحل يحفظ اسمي ونمرة تليفوني (وتاريخ ميلادي إن كتبتو) لتسيير الفيديلتي وإرسال عروض بالواتساب أو SMS. نجم نطلب حذف بياناتي أو إيقاف الرسائل في أي وقت من المحل.",
 b_mk:"اعمل كارتي",h_ver:"البايع يتأكد من نمرتك في أول شراء.",old_h:"عندك كارت من قبل؟",l_code:"اكتب كود الكارت (6 أحرف)",b_open:"افتح كارتي",b_ch:"📢 تابع قناتنا على واتساب (باش توصلك العروض)",forgot:"نسيت الكود؟ اطلبو من البايع في المحل.",
-hint_show:"وري كود الكارت (الـ QR) للبايع في كل شراء. هذا كود سري، ما تعطيهوش لحتى واحد. احتفظ بيه باش تفتح كارتك من أي تليفون.",b_out:"خروج من الكارت",
+hint_show:"وري كود الكارت (الـ QR) للبايع في كل شراء. هذا كود سري، ما تعطيهوش لحتى واحد. احتفظ بيه باش تفتح كارتك من أي تليفون. 📸 صوّر الشاشة باش توري الكارت حتى بلا إنترنت.",b_out:"خروج من الكارت",
 e_form:"اكتب الاسم ونمرة تونسية من 8 أرقام (تبدأ بـ 2 أو 3 أو 4 أو 5 أو 9)",e_consent:"لازم توافق على الشروط باش تعمل الكارت",
 e_gen:"صار مشكل. عاود مرة أخرى.",e_susp:"التسجيل موقوف مؤقتا في هذا المحل. اتصل بالمحل.",e_dup:"النمرة هذي عندها كارت من قبل. إذا نسيت الكود، اطلبو من البايع في المحل وهو يبعثهولك بالواتساب.",e_card:"ما نجمناش نحلو الكارت. تثبت من الإنترنت.",e_code6:"الكود من 6 أحرف",e_wrong:"الكود غالط",
 shop:"المحل",mr:"كود الإحالة متاعك (هذا الي تعطيه لأصحابك):",gift:"هدية",free:"مجانا",ask:" — اطلبها من البايع",
@@ -161,7 +163,7 @@ reg_h:"Créez votre carte",l_name:"Nom",p_name:"Ex : Sami",l_phone:"Numéro de t
 l_ref:"Code de parrainage de votre ami (facultatif)",
 consent:"J'accepte que la boutique conserve mon nom et mon numéro de téléphone (et ma date de naissance si je la renseigne) pour gérer le programme de fidélité et m'envoyer des offres par WhatsApp ou SMS. Je peux demander la suppression de mes données ou l'arrêt des messages à tout moment auprès de la boutique.",
 b_mk:"Créer ma carte",h_ver:"Le vendeur vérifiera votre numéro lors du premier achat.",old_h:"Vous avez déjà une carte ?",l_code:"Saisissez le code de la carte (6 caractères)",b_open:"Ouvrir ma carte",b_ch:"📢 Suivez notre canal WhatsApp (pour recevoir les offres)",forgot:"Code oublié ? Demandez-le au vendeur en boutique.",
-hint_show:"Montrez le code de la carte (QR) au vendeur à chaque achat. Ce code est secret : ne le donnez à personne. Gardez-le pour ouvrir votre carte depuis n'importe quel téléphone.",b_out:"Quitter la carte",
+hint_show:"Montrez le code de la carte (QR) au vendeur à chaque achat. Ce code est secret : ne le donnez à personne. Gardez-le pour ouvrir votre carte depuis n'importe quel téléphone. 📸 Faites une capture d'écran pour la montrer même sans Internet.",b_out:"Quitter la carte",
 e_form:"Saisissez le nom et un numéro tunisien à 8 chiffres (commençant par 2, 3, 4, 5 ou 9)",e_consent:"Vous devez accepter les conditions pour créer la carte",
 e_gen:"Une erreur s'est produite. Réessayez.",e_susp:"Les inscriptions sont temporairement suspendues. Contactez la boutique.",e_dup:"Ce numéro a déjà une carte. Si vous avez oublié le code, demandez-le au vendeur en boutique : il vous l'enverra par WhatsApp.",e_card:"Impossible d'ouvrir la carte. Vérifiez votre connexion.",e_code6:"Le code fait 6 caractères",e_wrong:"Code incorrect",
 shop:"La boutique",mr:"Votre code de parrainage (à donner à vos amis) :",gift:"cadeau",free:"offert",ask:" — demandez-le au vendeur",
@@ -231,8 +233,13 @@ $("lfr").onclick=()=>{LG="fr";try{localStorage.setItem("fid_lang","fr")}catch(e)
 const STAMP={perfume:"🌸",cafe:"☕",games:"🎮",barber:"💈",gym:"🏋️",other:"⭐"};
 function stamps(w,v,n){
   if(n>30){bar(w,v,n);return}
-  const icon=shop.em||STAMP[shop.type]||"⭐",row=el("div","stamps");
-  for(let i=0;i<n;i++)row.appendChild(el("span",i<v?"on":i===n-1?"gf":"",i===n-1&&i>=v?"🎁":icon));
+  const icon=shop.stamp||shop.em||STAMP[shop.type]||"⭐",row=el("div","stamps");
+  const pic=/^data:image\/(png|jpeg|webp);base64,/.test(icon);
+  for(let i=0;i<n;i++){
+    const gf=i===n-1&&i>=v,sp=el("span",i<v?"on":i===n-1?"gf":"");
+    if(gf)sp.textContent="🎁";else if(pic){const m=el("img");m.src=icon;m.alt="";sp.appendChild(m)}else sp.textContent=icon;
+    row.appendChild(sp);
+  }
   w.appendChild(row);
 }
 function draw(){

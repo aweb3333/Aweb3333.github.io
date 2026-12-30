@@ -91,6 +91,12 @@ label.ck{display:flex;align-items:center;gap:8px}
 .stamps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 10px}
 .stamps span{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;border:2px dashed var(--gold);color:transparent;text-shadow:0 0 0 rgba(184,137,58,.35)}
 .stamps span.on{background:#fff6e0;border-style:solid;color:#3a2a18;text-shadow:none;transform:rotate(-9deg)}
+.stamps img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.stamps span:not(.on) img{opacity:.25;filter:grayscale(1)}
+.stp{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0}
+.stp button{height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-size:21px;cursor:pointer;padding:2px;color:var(--ink)}
+.stp button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.stp img{width:36px;height:36px;border-radius:50%}
 .stamps span.gf{border-style:solid;color:var(--ink);text-shadow:none}
 [hidden]{display:none!important}
 </style>
@@ -151,6 +157,12 @@ label.ck{display:flex;align-items:center;gap:8px}
     <div class="box">
       <label>اسم المحل</label><input id="sn" maxlength="40">
       <label>إيموجي العنوان</label><input id="semj" maxlength="4">
+      <label>رمز التامبون (يبان للحريف كي يشري)</label>
+      <div id="stp" class="stp"></div>
+      <label>ولا اكتب رمز آخر</label><input id="stc" maxlength="4">
+      <button class="btn alt" id="stu">🖼️ حط اللوغو متاعك تامبون</button>
+      <input id="stf" type="file" accept="image/*" hidden>
+      <div class="msg" id="e22"></div>
       <h3>المنتجات والمكافآت</h3>
       <div class="g5"><span>المنتج</span><span>السعر د.ت</span><span>عدد</span><span>المكافأة</span><span></span></div>
       <div id="st"></div>
@@ -412,13 +424,41 @@ function sizes(){
   shop.items.forEach(it=>{const b=el("button",null,it.name+" · "+it.price+" د");b.disabled=busy;b.onclick=()=>sell(it.id);h.appendChild(b)});
 }
 const STAMP={perfume:"🌸",cafe:"☕",games:"🎮",barber:"💈",gym:"🏋️",other:"⭐"};
+const stampVal=()=>shop.stamp||shop.em||STAMP[shop.type]||"⭐";
+const isImg=v=>/^data:image\/(png|jpeg|webp);base64,/.test(v);
+function stampIcon(sp){const v=stampVal();if(isImg(v)){const i=el("img");i.src=v;i.alt="";sp.appendChild(i)}else sp.textContent=v}
+const ICONS=["☕","🧋","🧃","🥐","🍰","🍦","🍕","🍔","🥪","🌸","🧴","💄","💈","✂️","💅","🏋️","🎮","🎱","⚽","🚗","👕","👟","🛍️","📱","🐾","⭐","❤️","👑","💎"];
+function stampRows(){
+  const h=$("stp");h.textContent="";const cur=stampVal();
+  ICONS.forEach(k=>{const b=el("button",cur===k?"on":"",k);b.onclick=()=>saveStamp(k);h.appendChild(b)});
+  if(isImg(cur)){const b=el("button","on"),i=el("img");i.src=cur;b.appendChild(i);h.appendChild(b)}
+  $("stc").value=isImg(cur)||ICONS.includes(cur)?"":cur;
+}
+async function saveStamp(v){
+  const old=shop.stamp;shop.stamp=v;stampRows();
+  try{await updateDoc(sref(),{stamp:v});say("e22","✓ تحفظ الرمز")}catch(e){shop.stamp=old;stampRows();say("e22","ما تحفظش. تثبت من الإنترنت.",1)}
+}
+$("stc").onchange=()=>{const v=$("stc").value.trim().slice(0,4);if(v)saveStamp(v)};
+$("stu").onclick=()=>$("stf").click();
+$("stf").onchange=()=>{
+  const f=$("stf").files[0];$("stf").value="";if(!f)return;
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{
+    const c=document.createElement("canvas");c.width=c.height=96;
+    const m=Math.min(img.width,img.height);
+    c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,96,96);
+    URL.revokeObjectURL(url);saveStamp(c.toDataURL("image/png"));
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);say("e22","الصورة ما تقراتش",1)};
+  img.src=url;
+};
 function stampsBox(c){
   const h=el("div");
   shop.items.filter(it=>it.n>0).forEach(it=>{
     const v=(c.st||{})[it.id]||0;h.appendChild(el("div","hint",it.name+" · "+v+"/"+it.n));
     if(it.n>30)return;
-    const row=el("div","stamps"),icon=shop.em||STAMP[shop.type]||"⭐";
-    for(let i=0;i<it.n;i++)row.appendChild(el("span",i<v?"on":i===it.n-1?"gf":"",i===it.n-1&&i>=v?"🎁":icon));
+    const row=el("div","stamps");
+    for(let i=0;i<it.n;i++){const gf=i===it.n-1&&i>=v,sp=el("span",i<v?"on":i===it.n-1?"gf":"");if(gf)sp.textContent="🎁";else stampIcon(sp);row.appendChild(sp)}
     h.appendChild(row);
   });
   return h;
@@ -696,7 +736,7 @@ function settings(){
     x.onclick=async()=>{collect();shop.refs.splice(i,1);await saveShop();settings()};
     [n,b,x].forEach(e=>r.appendChild(e));f.appendChild(r);
   });
-  poster();bgRows();lookRows();contactRows();
+  poster();bgRows();lookRows();contactRows();stampRows();
 }
 $("srf").onchange=()=>{$("rfbox").hidden=!$("srf").checked};
 $("ab").onclick=async()=>{

@@ -1,6 +1,10 @@
 // يخلي الصفحات تتحل بلا إنترنت: الشبكة أولا، وإذا ما فماش ناخذو من المخزن
-const C="fid-v1";
-self.addEventListener("install",()=>self.skipWaiting());
+const C="fid-v2";
+const G="https://www.gstatic.com/firebasejs/10.12.2/firebase-",J="https://cdnjs.cloudflare.com/ajax/libs/";
+// من أول زيارة نخزنو كل ما تحتاجو الصفحة باش تتحل بلا إنترنت
+const PRE=["./","index.html","owner.html","mfa.js",G+"app.js",G+"firestore.js",G+"auth.js",G+"app-check.js",
+  J+"qrcode-generator/1.4.4/qrcode.min.js",J+"jsQR/1.4.0/jsQR.min.js"];
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(PRE.map(u=>c.add(u)))))});
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{
   const r=e.request,u=new URL(r.url);
