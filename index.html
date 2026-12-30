@@ -131,7 +131,7 @@ import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,do
 
 if(/^https?:$/.test(location.protocol))document.getElementById("boot").hidden=true;
 // حماية من التسجيل الوهمي: حط هنا مفتاح reCAPTCHA v3 الخاص بـ App Check (فارغ = معطلة)
-const APPCHECK_KEY="";
+const APPCHECK_KEY="6Le4nFQuAAAAAMH4t5E8d5no_Yvu3-CphKPrheem";
 async function guard(a){if(!APPCHECK_KEY)return;try{const m=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js");m.initializeAppCheck(a,{provider:new m.ReCaptchaV3Provider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true})}catch(e){}}
 const APP=initializeApp({apiKey:"AIzaSyC8Tj2Py0K4Zb5a3XjuAhHI_P9gEPuDzfw",authDomain:"fidelity-22bb6.firebaseapp.com",projectId:"fidelity-22bb6"});
 await guard(APP);
