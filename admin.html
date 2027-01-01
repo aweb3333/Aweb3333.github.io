@@ -224,10 +224,10 @@ onAuthStateChanged(auth,u=>{
 });
 
 /* الإشتراكات: مخزنة في admin_private (ما يقراها كان المزوّد) */
-const DAY=864e5,TRIAL=14,MONTHS=3,PRICE=30;
+const DAY=864e5,TRIAL=14,MONTHS=1,PRICE=25;
 const DEF={warn:3,
-  trial:"السلام عليكم «{name}»، مازالت {days} أيام في تجربة كارت الفيديليتي (توفى نهار {date}). إذا عجبك، الإشتراك 30 د كل 3 شهور. تحب نكمّلو؟",
-  sub:"السلام عليكم «{name}»، إشتراك كارت الفيديليتي يوفى نهار {date} (باقي {days} أيام). التجديد 30 د على 3 شهور. بارك الله فيك.",
+  trial:"السلام عليكم «{name}»، مازالت {days} أيام في تجربة كارت الفيديليتي (توفى نهار {date}). إذا عجبك، الإشتراك 25 د في الشهر. تحب نكمّلو؟",
+  sub:"السلام عليكم «{name}»، إشتراك كارت الفيديليتي يوفى نهار {date} (باقي {days} أيام). التجديد 25 د على شهر. بارك الله فيك.",
   late:"السلام عليكم «{name}»، أجل كارت الفيديليتي وفى نهار {date} وما وصلنيش الخلاص. خلّص باش الخدمة تقعد ماشية، وإلا نوقف المحل."};
 let MS={...DEF},BL={};
 const bref=id=>doc(db,"admin_private","bill_"+id);
@@ -275,7 +275,7 @@ $("mreset").onclick=()=>{MS={...DEF};msgRows();say("e3","رجعت الأصلية
 /* message + buttons */
 const TERMS=`السلام عليكم، هاذي شروط كارت الفيديليتي:
 • أول اسبوعين تجربة بلاش.
-• من بعد، اشتراك 30 د كل 3 شهور، تتخلص من قبل.
+• من بعد، اشتراك 25 د كل شهر، تتخلص من قبل.
 • الدعم وتصليح الأعطاب داخلين في الاشتراك.
 • كل ميزة جديدة تطلبها نتفاهمو على سومها قبل.
 • الخدمة بالإنترنت وتنجم تقص ساعات، وما نضمنش أنها تقعد للأبد.
@@ -374,7 +374,7 @@ async function list(){
     const [sr,pr]=await Promise.all([getDocs(collection(db,"shops")),getDocs(collection(db,"admin_private"))]);
     const pv={};BL={};let saved=null;
     pr.docs.forEach(d=>{if(d.id==="_msgs")saved=d.data();else if(d.id.startsWith("bill_"))BL[d.id.slice(5)]=d.data();else pv[d.id]=d.data()});
-    const first=!list.done;list.done=true;MS={...DEF,...(saved||{})};if(first)msgRows();
+    const first=!list.done;list.done=true;MS={...DEF,...(saved||{})};["trial","sub","late"].forEach(k=>{if(/30 ?د/.test(MS[k]))MS[k]=DEF[k]});if(first)msgRows();
     const rows=sr.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));
     rows.sort((a,b)=>left(bill(a))-left(bill(b)));
     const nl=rows.filter(s=>left(bill(s))<=0).length,nw=rows.filter(s=>{const n=left(bill(s));return n>0&&n<=MS.warn}).length;
